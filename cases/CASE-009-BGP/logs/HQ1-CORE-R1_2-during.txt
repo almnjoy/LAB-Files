@@ -1,3 +1,4 @@
+! Times rewritten as T+seconds from the start of the packet captures (same clock as the README and the report).
 HQ1-CORE-R1#show track 10
 Track 10
   IP SLA 10 reachability
@@ -13,7 +14,7 @@ IPSLAs Latest Operation Statistics
 
 IPSLA operation id: 10
         Latest RTT: NoConnection/Busy/Timeout
-Latest operation start time: 11:12:49 CST Wed Nov 25 2026
+Latest operation start time: T+60s
 Latest operation return code: Timeout
 Number of successes: 18
 Number of failures: 11
@@ -37,20 +38,20 @@ Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State
 10.255.1.2      4        65001    2773    2766       75    0    0 1d17h           6
 100.100.255.1   4        65100       0       0        1    0    0 00:00:38 Idle (Admin)
 HQ1-CORE-R1#show logging | include ISP A|BGP-5
-Nov 23 15:23:03.472 CST: %BGP-5-ADJCHANGE: neighbor 10.255.1.2 Down User reset
-Nov 23 17:44:19.879 CST: %BGP-5-ADJCHANGE: neighbor 10.255.1.2 Up 
-Nov 23 18:04:48.973 CST: %PARSER-5-CFGLOG_LOGGEDCMD: User:labadmin  logged command:action 5.0 syslog msg "ISP A failed past the edge (track 10 down): BGP to ISP A shut"
-Nov 23 18:05:17.596 CST: %PARSER-5-CFGLOG_LOGGEDCMD: User:labadmin  logged command:action 5.0 syslog msg "ISP A healthy again (track 10 up): BGP to ISP A back"
-Nov 23 18:12:53.262 CST: %BGP-5-NBR_RESET: Neighbor 100.100.255.1 reset (Admin. shutdown)
-Nov 23 18:12:53.265 CST: %BGP-5-ADJCHANGE: neighbor 100.100.255.1 Down Admin. shutdown
-Nov 23 18:12:53.423 CST: %HA_EM-6-LOG: ISPA-SOFT-DOWN: ISP A failed past the edge (track 10 down): BGP to ISP A shut
-Nov 23 18:18:35.640 CST: %BGP-5-ADJCHANGE: neighbor 100.100.255.1 Up 
-Nov 25 11:10:29.385 CST: %PARSER-5-CFGLOG_LOGGEDCMD: User:console  logged command:action 5.0 syslog msg "ISP A failed past the edge (track 10 down): BGP to ISP A shut"
-Nov 25 11:10:29.647 CST: %PARSER-5-CFGLOG_LOGGEDCMD: User:console  logged command:action 5.0 syslog msg "ISP A healthy again (track 10 up): BGP to ISP A back"
-Nov 25 11:11:04.799 CST: %HA_EM-6-LOG: ISPA-SOFT-UP: ISP A healthy again (track 10 up): BGP to ISP A back
-Nov 25 11:12:14.636 CST: %BGP-5-NBR_RESET: Neighbor 100.100.255.1 reset (Admin. shutdown)
-Nov 25 11:12:14.639 CST: %BGP-5-ADJCHANGE: neighbor 100.100.255.1 Down Admin. shutdown
-Nov 25 11:12:14.743 CST: %HA_EM-6-LOG: ISPA-SOFT-DOWN: ISP A failed past the edge (track 10 down): BGP to ISP A shut
+[earlier lab run]: %BGP-5-ADJCHANGE: neighbor 10.255.1.2 Down User reset
+[earlier lab run]: %BGP-5-ADJCHANGE: neighbor 10.255.1.2 Up 
+[earlier lab run]: %PARSER-5-CFGLOG_LOGGEDCMD: User:labadmin  logged command:action 5.0 syslog msg "ISP A failed past the edge (track 10 down): BGP to ISP A shut"
+[earlier lab run]: %PARSER-5-CFGLOG_LOGGEDCMD: User:labadmin  logged command:action 5.0 syslog msg "ISP A healthy again (track 10 up): BGP to ISP A back"
+[earlier lab run]: %BGP-5-NBR_RESET: Neighbor 100.100.255.1 reset (Admin. shutdown)
+[earlier lab run]: %BGP-5-ADJCHANGE: neighbor 100.100.255.1 Down Admin. shutdown
+[earlier lab run]: %HA_EM-6-LOG: ISPA-SOFT-DOWN: ISP A failed past the edge (track 10 down): BGP to ISP A shut
+[earlier lab run]: %BGP-5-ADJCHANGE: neighbor 100.100.255.1 Up 
+T-79.293s: %PARSER-5-CFGLOG_LOGGEDCMD: User:console  logged command:action 5.0 syslog msg "ISP A failed past the edge (track 10 down): BGP to ISP A shut"
+T-79.031s: %PARSER-5-CFGLOG_LOGGEDCMD: User:console  logged command:action 5.0 syslog msg "ISP A healthy again (track 10 up): BGP to ISP A back"
+T-43.879s: %HA_EM-6-LOG: ISPA-SOFT-UP: ISP A healthy again (track 10 up): BGP to ISP A back
+T+25.958s: %BGP-5-NBR_RESET: Neighbor 100.100.255.1 reset (Admin. shutdown)
+T+25.961s: %BGP-5-ADJCHANGE: neighbor 100.100.255.1 Down Admin. shutdown
+T+26.065s: %HA_EM-6-LOG: ISPA-SOFT-DOWN: ISP A failed past the edge (track 10 down): BGP to ISP A shut
 HQ1-CORE-R1#show ip route 0.0.0.0
 Routing entry for 0.0.0.0/0, supernet
   Known via "ospf 1", distance 110, metric 100, candidate default path

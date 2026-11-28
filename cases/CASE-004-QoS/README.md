@@ -2,6 +2,8 @@
 
 **Almnjoy Labs · Store 1 Wicker Park · completion pack**: the answer, the proof and the pcaps.
 
+**Wireshark profile:** [download `ALMNJOY-QoS-profile.zip`](wireshark/ALMNJOY-QoS-profile.zip) and import it (Edit > Configuration Profiles > Import > from zip file). Columns for VLAN, DSCP, ports and stream, colors for marked and unmarked traffic, and one-click filter buttons. Setup is in [section 5](#5-wireshark-profile-buttons-views).
+
 Card payments at Store 1 time out every night when the end-of-day sales upload to HQ starts. The store's uplink is sold as **64 kbps**. The upload fills it and checkouts wait behind it. The fix is QoS on the store router (RTL1-R1) so payments always go first, without killing the upload.
 
 | Same test (`storeload run -t 40`) | Checkouts approved | Median | Worst | Batch upload |
@@ -175,7 +177,22 @@ Batch upload went from 24.6 to 29.5 kbps (storeload's own number). Without QoS, 
 
 ## 5. Wireshark: profile, buttons, views
 
-**Import the profile:** Edit → Configuration Profiles → **Import** → *from zip file* → `wireshark/ALMNJOY-QoS-profile.zip`. Then switch to **ALMNJOY-QoS** (bottom-right of the status bar). The unzipped files are in `wireshark/ALMNJOY-QoS/` if you'd rather copy them by hand.
+**Before: no QoS** (P1, store LAN trunk)
+
+![Before: SYN retries, TCP trouble, DSCP 0 on a payment](img/before-no-qos.gif)
+
+**After: QoS on RTL1-R1** (P2, hub link)
+
+![After: AF21 on the ESP outer header and inside, AF11 batch, one SYN per checkout](img/after-qos.gif)
+
+*Real Wireshark 4.2 with the ALMNJOY-QoS profile, driven by a script (`wireshark/shots.json`). Each step applies a filter, selects the packet and the key field; Wireshark lights up that field's bytes on the right.*
+
+| | | |
+|---|---|---|
+| ![](img/wireshark-before-syn-retries.png) Before: SYN retries | ![](img/wireshark-before-tcp-trouble.png) Before: TCP trouble | ![](img/wireshark-p1-dscp-0.png) P1: payment at DSCP 0 |
+| ![](img/wireshark-after-esp-af21.png) After: AF21 on the ESP outer header | ![](img/wireshark-after-inner-af21.png) After: AF21 inside, decrypted | ![](img/wireshark-after-one-syn-each.png) After: one SYN per checkout |
+
+**Import the profile:** Edit → Configuration Profiles → **Import** → *from zip file* → [`wireshark/ALMNJOY-QoS-profile.zip`](wireshark/ALMNJOY-QoS-profile.zip). Then switch to **ALMNJOY-QoS** (bottom-right of the status bar). The unzipped files are in `wireshark/ALMNJOY-QoS/` if you'd rather copy them by hand.
 
 **Columns:** No. · Time · **VLAN** · Source · Destination · Proto · **DSCP** · Sport · Dport · **Stream** · Len · Info
 
@@ -234,17 +251,17 @@ tshark -r P2.pcap -q -z io,phs                                        # protocol
 
 ## 7. How it went (from command accounting)
 
-| Time (CST) | Step |
+| Elapsed (h:mm) | Step |
 |---|---|
-| 08:30 | First class-map/ACL for 19090. Policy attached on Et0/1 (physical) |
-| 08:53 | Moved the input policy to **Et0/1.100** |
-| 11:01 | `set dscp af21` on payments. Counters climb, but no tag in the P1 pcap (see 4.1) |
-| 11:20 | Batch ACL + class (with two typos), `af31` |
-| 11:38 | `priority 9 32` in the input policy: rejected (output-only) |
-| 11:42 | Typos fixed, batch → AF11, WAN classes on DSCP |
-| 11:43 | WAN-CHILD (LLQ) + WAN-PARENT (shape 56k) on Et0/0 out, `write memory` |
-| 11:50 | After test: 20/20, median 50 ms. After pcaps taken |
-| 12:01 | Reset to golden. Before test: 8/9, median 4.1 s. Before pcaps taken |
+| 0:00 | First class-map/ACL for 19090. Policy attached on Et0/1 (physical) |
+| 0:23 | Moved the input policy to **Et0/1.100** |
+| 2:31 | `set dscp af21` on payments. Counters climb, but no tag in the P1 pcap (see 4.1) |
+| 2:50 | Batch ACL + class (with two typos), `af31` |
+| 3:08 | `priority 9 32` in the input policy: rejected (output-only) |
+| 3:12 | Typos fixed, batch → AF11, WAN classes on DSCP |
+| 3:13 | WAN-CHILD (LLQ) + WAN-PARENT (shape 56k) on Et0/0 out, `write memory` |
+| 3:20 | After test: 20/20, median 50 ms. After pcaps taken |
+| 3:31 | Reset to golden. Before test: 8/9, median 4.1 s. Before pcaps taken |
 
 ## 8. Analyzer reports
 
@@ -252,9 +269,11 @@ Each capture point, before vs after, run through the Almnjoy Labs Packet Analyze
 
 | Point | Report | Checkout p95 before -> after | Data resent on 19090 | Data resent on 9000 (batch) |
 |---|---|---|---|---|
-| P1 store LAN | [PDF](analysis/P1-store-LAN_RTL1-R1-Et0-1.before-vs-after.pdf) · [HTML](analysis/P1-store-LAN_RTL1-R1-Et0-1.before-vs-after.html) | 4,211 ms -> 36 ms | 37.0% -> 0% | 41.5% -> 23.2% |
-| P2 hub link | [PDF](analysis/P2-hub-link_DC1-FW1-Gi0-3.before-vs-after.pdf) · [HTML](analysis/P2-hub-link_DC1-FW1-Gi0-3.before-vs-after.html) | 4,922 ms -> 26 ms | 33.3% -> 0% | 43.5% -> 24.2% |
-| P3 server | [PDF](analysis/P3-server_PAY-SRV1-eth0.before-vs-after.pdf) · [HTML](analysis/P3-server_PAY-SRV1-eth0.before-vs-after.html) | 4,921 ms -> 27 ms | 33.3% -> 0% | 37.5% -> 24.3% |
+| P1 store LAN | [PDF](analysis/P1-store-LAN_RTL1-R1-Et0-1.before-vs-after.pdf) · [HTML](analysis/P1-store-LAN_RTL1-R1-Et0-1.before-vs-after.html) · [AI export](analysis/P1-store-LAN_RTL1-R1-Et0-1.ai-export.md) | 4,211 ms -> 36 ms | 37.0% -> 0% | 41.5% -> 23.2% |
+| P2 hub link | [PDF](analysis/P2-hub-link_DC1-FW1-Gi0-3.before-vs-after.pdf) · [HTML](analysis/P2-hub-link_DC1-FW1-Gi0-3.before-vs-after.html) · [AI export](analysis/P2-hub-link_DC1-FW1-Gi0-3.ai-export.md) | 4,922 ms -> 26 ms | 33.3% -> 0% | 43.5% -> 24.2% |
+| P3 server | [PDF](analysis/P3-server_PAY-SRV1-eth0.before-vs-after.pdf) · [HTML](analysis/P3-server_PAY-SRV1-eth0.before-vs-after.html) · [AI export](analysis/P3-server_PAY-SRV1-eth0.ai-export.md) | 4,921 ms -> 27 ms | 33.3% -> 0% | 37.5% -> 24.3% |
+
+The **AI export** is the same analysis as one markdown file to hand to ChatGPT or Claude with the question above. Times in the reports are seconds from the start of each capture.
 
 The analyzer's checkout time starts at the **first request byte**, not the first SYN, so it leaves out the SYN retries that section 4 counts (that is why P1's worst case reads lower here than the 8.6 s in the table above). The batch still resends about a quarter of its data after the fix: that is WAN-BATCH dropping in your queue on purpose so payments go first, and the reports still flag it.
 
@@ -267,11 +286,13 @@ CASE-004-QoS/
 ├── logs/storeload-{before,after}.txt
 ├── pcaps/before/P1|P2|P3 *.pcap    golden, no QoS
 ├── pcaps/after/P1|P2|P3 *.pcap     with the config above
-├── img/*.png                       charts on this page
+├── img/*.png, *.gif                charts, Wireshark GIFs and stills on this page
 ├── analysis/P1|P2|P3 *.pdf|.html   analyzer before/after reports
+├── analysis/P1|P2|P3 *.ai-export.md  the same analysis for ChatGPT / Claude
 └── wireshark/
     ├── ALMNJOY-QoS-profile.zip     import this
-    └── ALMNJOY-QoS/                same profile, unzipped
+    ├── ALMNJOY-QoS/                same profile, unzipped
+    └── shots.json                  the script steps behind the GIFs
 ```
 
 *Lab: Almnjoy Labs ALMNJOY-ENT on Cisco Modeling Labs (IOL, IOSv, ASAv). All addresses are lab-only.*

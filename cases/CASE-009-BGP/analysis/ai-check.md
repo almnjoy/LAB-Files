@@ -12,10 +12,10 @@ How well an outside AI understood this case from the analyzer's **AI export** al
 > ISP A's link and BGP session looked up, but traffic through ISP A stopped. Did HQ notice and fail over by itself, how fast, and did it come back cleanly when ISP A healed?
 
 **Known answer** (from the README):
-- The inbound ACL on ISPA-R1 refused the IP SLA probes with ICMP 3/13 from 11:11:59.269.
+- The inbound ACL on ISPA-R1 refused the IP SLA probes with ICMP 3/13 from T+10.591s.
 - R1's EEM shut the ISP A neighbor 15.4 s later (NOTIFICATION Cease / Administrative shutdown, track `delay down 10`).
 - ISP A's 9 reconnects were refused.
-- Probes recovered at 11:13:24.270. After `delay up 30`, R1 reopened the session at 11:14:00.288 (OPEN, KEEPALIVE, BoRR, table, EoRR, End-of-RIB). It was down 105.7 s.
+- Probes recovered at T+95.592s. After `delay up 30`, R1 reopened the session at T+131.610s (OPEN, KEEPALIVE, BoRR, table, EoRR, End-of-RIB). It was down 105.7 s.
 - Bonus: a forwarding loop inside HQ for 198.51.100.10 while ISP A was down (TTL 115 in, TTL-exceeded quoting TTL 1, 9 times).
 
 ## ChatGPT · not run yet

@@ -1,8 +1,8 @@
 # ALMNJOY-BGP profile (CASE-009 BGP + IP SLA). Wireshark 4.x.
-# Columns: clock time, who sent it, which BGP message (one number per message in the segment), prefixes, TTL.
+# Columns: time since capture start (no time of day), who sent it, which BGP message (one number per message in the segment), prefixes, TTL.
 gui.column.format: 
 	"No.", "%m",
-	"Clock", "%At",
+	"Time", "%Rt",
 	"Delta", "%Tt",
 	"Source", "%s",
 	"Destination", "%d",

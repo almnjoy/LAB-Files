@@ -17,12 +17,12 @@ Almnjoy Labs Packet Analyzer 0.2.0 · TShark (Wireshark) 4.2.2 (Git v4.2.2 packa
 
 > Break down the individual BGP messages (OPEN, KEEPALIVE, UPDATE, NOTIFICATION, ROUTE-REFRESH) and the IP SLA pings, before, during and after the ISP A failure. Show what we can see in each packet.
 
-- When it happened: 11:11:59 (+10.3 s into the capture)
+- When it happened: +10.6 (+10.6 s into the capture)
 
 ## Capture
 
 - Source: 2 captures (pcap)
-- Packets: 216, duration 155.596 s, 25.9 KB, started 2026-11-25 11:11:48 CST
+- Packets: 216, duration 155.596 s, 25.9 KB
 - Link: HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2 (143 frames, +0.0 s to +155.6 s)
 - Link: HQ1-CORE-R2 Et0/2 <-> ISPB-R1 Et0/2 (73 frames, +0.2 s to +153.4 s)
 
@@ -30,11 +30,11 @@ Almnjoy Labs Packet Analyzer 0.2.0 · TShark (Wireshark) 4.2.2 (Git v4.2.2 packa
 
 **info**: Packet breakdown: 16 packets, 8 kinds of message (BGP, ICMP)
 
-- ISPA-R1 (100.100.255.1) <-> HQ1-CORE-R1 (100.100.255.2): 6 KEEPALIVE, 1 NOTIFICATION, 2 OPEN, 2 ROUTE-REFRESH, 11 UPDATE; closed by HQ1-CORE-R1 (100.100.255.2) at 11:12:14.637 (Cease / Administrative shutdown); re-established at 11:14:00.291 after 105.7 s down
+- ISPA-R1 (100.100.255.1) <-> HQ1-CORE-R1 (100.100.255.2): 6 KEEPALIVE, 1 NOTIFICATION, 2 OPEN, 2 ROUTE-REFRESH, 11 UPDATE; closed by HQ1-CORE-R1 (100.100.255.2) at T+25.959s (Cease / Administrative shutdown); re-established at T+131.613s after 105.7 s down
 - ISPB-R1 (100.200.255.1) <-> HQ1-CORE-R2 (100.200.255.2): 5 KEEPALIVE, 3 UPDATE; up the whole capture
-- Probe 100.100.255.2 -> 100.200.1.1 every 5.0 s: 15 answered, 17 failed; first failure 11:11:59.269 (ICMP 3/13 communication administratively prohibited (ACL)); 15.4 s later: BGP NOTIFICATION 100.100.255.2 -> 100.100.255.1
-- 7 UPDATEs ISPA-R1 -> HQ1-CORE-R1 at 11:14:00.298: 7 prefix(es) announced, End-of-RIB
-- 3 UPDATEs HQ1-CORE-R1 -> ISPA-R1 at 11:14:00.300: 3 prefix(es) announced, End-of-RIB
+- Probe 100.100.255.2 -> 100.200.1.1 every 5.0 s: 15 answered, 17 failed; first failure T+10.592s (ICMP 3/13 communication administratively prohibited (ACL)); 15.4 s later: BGP NOTIFICATION 100.100.255.2 -> 100.100.255.1
+- 7 UPDATEs ISPA-R1 -> HQ1-CORE-R1 at T+131.621s: 7 prefix(es) announced, End-of-RIB
+- 3 UPDATEs HQ1-CORE-R1 -> ISPA-R1 at T+131.622s: 3 prefix(es) announced, End-of-RIB
 - UPDATE ISPA-R1 -> HQ1-CORE-R1: announce 198.51.100.0/25, 198.51.100.0/24
 - UPDATE ISPB-R1 -> HQ1-CORE-R2: announce 198.51.100.0/25
 - UPDATE ISPB-R1 -> HQ1-CORE-R2: withdraw 198.51.100.0/25
@@ -45,18 +45,18 @@ Key numbers: Frames 216; Duration 155.6 s; Links 2; BGP sessions 2; BGP messages
 
 Most important first. Severity: critical > warning > info > ok > artifact.
 
-1. **[warning] Probe to 100.200.1.1 started failing at 11:11:59.269** (probes)
-   Last answered probe 11:11:54.270; from 11:11:59.269 on: ICMP 3/13 communication administratively prohibited (ACL) from 100.100.255.1. The reporting router is telling you an ACL dropped the probe: the path past it is blocked on purpose. An IP SLA operation counts this as a failure; a track object on it goes down after its delay.
+1. **[warning] Probe to 100.200.1.1 started failing at T+10.592s** (probes)
+   Last answered probe T+5.592s; from T+10.592s on: ICMP 3/13 communication administratively prohibited (ACL) from 100.100.255.1. The reporting router is telling you an ACL dropped the probe: the path past it is blocked on purpose. An IP SLA operation counts this as a failure; a track object on it goes down after its delay.
    Filter: `icmp && ip.addr == 100.200.1.1 && icmp.type != 8` · frames 15
-   +0.3 s from the time given
+   -0.0 s from the time given
 2. **[warning] BGP session closed by HQ1-CORE-R1: Cease / Administrative shutdown** (bgp)
-   ISPA-R1 (100.100.255.1) <-> HQ1-CORE-R1 (100.100.255.2): HQ1-CORE-R1 (100.100.255.2) sent a NOTIFICATION (Cease / Administrative shutdown) at 11:12:14.637 and closed TCP. Administrative shutdown means the sender's own config shut the neighbor: a person, or a script / EEM applet. 
+   ISPA-R1 (100.100.255.1) <-> HQ1-CORE-R1 (100.100.255.2): HQ1-CORE-R1 (100.100.255.2) sent a NOTIFICATION (Cease / Administrative shutdown) at T+25.959s and closed TCP. Administrative shutdown means the sender's own config shut the neighbor: a person, or a script / EEM applet. 
    Filter: `bgp.type == 3 && ip.src == 100.100.255.2` · frames 23
-   +15.6 s from the time given
+   +15.4 s from the time given
 3. **[warning] Forwarding loop for 198.51.100.10: 9 packet(s) died of TTL past this capture point** (icmp)
-   Packets from 34.107.243.93 to 198.51.100.10 crossed this link with TTL 115 and 198.51.100.140 answered TTL-exceeded about 64 ms later, quoting TTL 1: each one went round about 114 more hops before dying. A traceroute starts with TTL 1, 2, 3..., so a high TTL here means a loop beyond the capture point, not a traceroute (11:13:17.714 to 11:13:49.770).
+   Packets from 34.107.243.93 to 198.51.100.10 crossed this link with TTL 115 and 198.51.100.140 answered TTL-exceeded about 64 ms later, quoting TTL 1: each one went round about 114 more hops before dying. A traceroute starts with TTL 1, 2, 3..., so a high TTL here means a loop beyond the capture point, not a traceroute (T+89.036s to T+121.093s).
    Filter: `icmp.type == 11 && icmp.ip.dst == 198.51.100.10 || ip.dst == 198.51.100.10` · frames 36, 38, 40, 42, 44, 46, 49, 52
-   +25.7 s from the time given
+   +25.4 s from the time given
 4. **[warning] 16 ping(s) refused with ICMP unreachable** (icmp)
    31 echo requests, 15 replies, 16 answered by an ICMP error instead of a reply. That is a router on the path saying no, not packet loss.
    Filter: `icmp.type==3`
@@ -64,55 +64,55 @@ Most important first. Severity: critical > warning > info > ok > artifact.
    Kinds: ICMP echo request, ICMP echo reply, BGP KEEPALIVE, ICMP unreachable, admin prohibited, BGP NOTIFICATION, BGP UPDATE, BGP OPEN, BGP ROUTE-REFRESH.
    Filter: `bgp || icmp`
 6. **[info] 9 reconnect attempt(s) refused** (bgp)
-   ISPA-R1 (100.100.255.1) kept opening TCP 179 to HQ1-CORE-R1 (100.100.255.2) (11:12:24.715 to 11:13:56.892, every 8-14 s) and every SYN got a RST back. A shut-down or unconfigured neighbor refuses the connection; the other side keeps trying on its connect-retry timer.
+   ISPA-R1 (100.100.255.1) kept opening TCP 179 to HQ1-CORE-R1 (100.100.255.2) (T+36.038s to T+128.215s, every 8-14 s) and every SYN got a RST back. A shut-down or unconfigured neighbor refuses the connection; the other side keeps trying on its connect-retry timer.
    Filter: `ip.addr==100.100.255.1 && ip.addr==100.100.255.2 && tcp.port==179 && (tcp.flags.syn == 1 || tcp.flags.reset == 1)` · frames 35
-   +25.7 s from the time given
-7. **[info] Session re-established at 11:14:00.291, down 105.7 s** (bgp)
-   ISPA-R1 (100.100.255.1) <-> HQ1-CORE-R1 (100.100.255.2): OPEN exchange at 11:14:00.291 (HQ1-CORE-R1 AS 65001, hold 180 s, router ID 10.255.1.1; ISPA-R1 AS 65100, hold 180 s, router ID 100.100.254.1; capabilities: 4-byte AS, Enhanced route refresh, Multiprotocol, Route refresh, Route refresh (Cisco)). Each side then sends a KEEPALIVE to confirm, and the table exchange (UPDATEs) follows.
+   +25.4 s from the time given
+7. **[info] Session re-established at T+131.613s, down 105.7 s** (bgp)
+   ISPA-R1 (100.100.255.1) <-> HQ1-CORE-R1 (100.100.255.2): OPEN exchange at T+131.613s (HQ1-CORE-R1 AS 65001, hold 180 s, router ID 10.255.1.1; ISPA-R1 AS 65100, hold 180 s, router ID 100.100.254.1; capabilities: 4-byte AS, Enhanced route refresh, Multiprotocol, Route refresh, Route refresh (Cisco)). Each side then sends a KEEPALIVE to confirm, and the table exchange (UPDATEs) follows.
    Filter: `bgp.type == 1 && ip.addr == 100.100.255.1` · frames 114
-   +121.3 s from the time given
-8. **[info] 7 UPDATEs ISPA-R1 -> HQ1-CORE-R1 at 11:14:00.298: 7 prefix(es) announced, End-of-RIB** (bgp)
+   +121.0 s from the time given
+8. **[info] 7 UPDATEs ISPA-R1 -> HQ1-CORE-R1 at T+131.621s: 7 prefix(es) announced, End-of-RIB** (bgp)
    Table exchange in one burst: 203.0.113.0/24 (AS_PATH 65100 65002); 198.51.100.0/25 (AS_PATH 65100 65200 65001 65001 65001 65001); 198.51.100.128/25, 198.51.100.0/24 (AS_PATH 65100 65200 65001); 100.200.0.0/16 (AS_PATH 65100 65200); 100.100.0.0/16 (AS_PATH 65100); 0.0.0.0/0 (AS_PATH 65100); End-of-RIB (empty UPDATE: that was the whole table).
    Filter: `bgp.type == 2 && ip.src == 100.100.255.1` · frames 121, 121, 121, 121, 121, 121, 121
-   +121.3 s from the time given
-9. **[info] 3 UPDATEs HQ1-CORE-R1 -> ISPA-R1 at 11:14:00.300: 3 prefix(es) announced, End-of-RIB** (bgp)
+   +121.0 s from the time given
+9. **[info] 3 UPDATEs HQ1-CORE-R1 -> ISPA-R1 at T+131.622s: 3 prefix(es) announced, End-of-RIB** (bgp)
    Table exchange in one burst: 198.51.100.128/25 (AS_PATH 65001 65001 65001 65001); 198.51.100.0/25, 198.51.100.0/24 (AS_PATH 65001); End-of-RIB (empty UPDATE: that was the whole table).
    Filter: `bgp.type == 2 && ip.src == 100.100.255.2` · frames 123, 123, 123
-   +121.3 s from the time given
+   +121.0 s from the time given
 10. **[info] UPDATE ISPA-R1 -> HQ1-CORE-R1: announce 198.51.100.0/25, 198.51.100.0/24** (bgp)
-   At 11:14:00.302, AS_PATH 65100 65001, NEXT_HOP 100.100.255.2.
+   At T+131.624s, AS_PATH 65100 65001, NEXT_HOP 100.100.255.2.
    Filter: `bgp.type == 2 && ip.src == 100.100.255.1` · frames 125
-   +121.3 s from the time given
+   +121.0 s from the time given
 11. **[info] UPDATE ISPB-R1 -> HQ1-CORE-R2: announce 198.51.100.0/25** (bgp)
-   At 11:12:14.643, AS_PATH 65200 65100 65001, NEXT_HOP 100.200.255.1.
+   At T+25.966s, AS_PATH 65200 65100 65001, NEXT_HOP 100.200.255.1.
    Filter: `bgp.type == 2 && ip.src == 100.200.255.1` · frames 14
-   +0.3 s from the time given
+   -0.0 s from the time given
 12. **[info] UPDATE ISPB-R1 -> HQ1-CORE-R2: withdraw 198.51.100.0/25** (bgp)
-   At 11:12:44.741.
+   At T+56.064s.
    Filter: `bgp.type == 2 && ip.src == 100.200.255.1` · frames 21
-   +15.3 s from the time given
+   +15.0 s from the time given
 13. **[info] UPDATE ISPB-R1 -> HQ1-CORE-R2: announce 198.51.100.0/25** (bgp)
-   At 11:14:00.304, AS_PATH 65200 65100 65001, NEXT_HOP 100.200.255.1.
+   At T+131.626s, AS_PATH 65200 65100 65001, NEXT_HOP 100.200.255.1.
    Filter: `bgp.type == 2 && ip.src == 100.200.255.1` · frames 67
-   +69.7 s from the time given
+   +69.4 s from the time given
 14. **[info] Periodic probe 100.100.255.2 -> 100.200.1.1 every 5.0 s** (probes)
    32 echo requests on a steady 5.0 s interval: this is IP SLA icmp-echo (one source, one target, fixed frequency). 15 answered (median 2.5 ms), 17 failed.
    Filter: `icmp && ip.addr == 100.100.255.2 && ip.addr == 100.200.1.1`
 15. **[info] 15.4 s after the first failed probe: BGP NOTIFICATION 100.100.255.2 -> 100.100.255.1** (probes)
-   First failed probe 11:11:59.269, then BGP NOTIFICATION 100.100.255.2 -> 100.100.255.1 at 11:12:14.637. When a probe drives a track object, the gap is the track's `delay down` plus the time an EEM applet (or the routing process) takes to act.
+   First failed probe T+10.592s, then BGP NOTIFICATION 100.100.255.2 -> 100.100.255.1 at T+25.959s. When a probe drives a track object, the gap is the track's `delay down` plus the time an EEM applet (or the routing process) takes to act.
    Filter: `bgp.type == 3` · frames 23
-   +15.6 s from the time given
+   +15.4 s from the time given
 16. **[info] 17 conversation(s) across 8 service(s)** (flows)
    17 conversation(s), mostly other IP: ICMP on 100.200.1.1, 189 bps, 29% of bytes. Traffic by pattern: other IP 54%, request / response 28%, keepalive / heartbeat 9%.
    Filter: `ip`
 17. **[info] 17 ICMP destination-unreachable message(s)** (icmp)
    Reasons: administratively prohibited (17).
    Filter: `icmp.type==3` · frames 15, 17, 20, 22, 30, 34, 39, 42
-   +0.3 s from the time given
+   -0.0 s from the time given
 18. **[info] 9 connection attempt(s) refused with RST** (tcp)
    The server answered the SYN with a RST: it is up and reachable, but nothing accepts on that port (BGP port 179: the neighbor is shut down or not configured on that side, so it refuses the peer's connect-retry).
    Filter: `tcp.flags.syn==1 && tcp.flags.ack==0 && tcp.port in {179}` · frames 35, 45, 55, 63, 70, 78, 88, 97
-   +25.7 s from the time given
+   +25.4 s from the time given
 19. **[ok] ISPB-R1 heard from every 26.7 s** (bgp)
    2 KEEPALIVE(s) on ISPB-R1 (100.200.255.1) <-> HQ1-CORE-R2 (100.200.255.2); gaps between its BGP messages 18.0 to 52.2 s. Any BGP message (KEEPALIVE or UPDATE) restarts the keepalive timer. IOS sends one every third of the hold time (default 60 s of 180) and jitters it a little lower, so 45 to 60 s apart is normal.
    Filter: `bgp.type == 4 && ip.src == 100.200.255.1`
@@ -170,28 +170,28 @@ Most important first. Severity: critical > warning > info > ok > artifact.
 
 | # | Clock | Message | From -> to | Bytes | Frame |
 |---|---|---|---|---|---|
-| 1 | 11:11:49.270 | ICMP echo request | HQ1-CORE-R1 -> ISPA-R1 | 78 | 2 |
-| 2 | 11:11:49.272 | ICMP echo reply | ISPA-R1 -> HQ1-CORE-R1 | 78 | 3 |
-| 3 | 11:11:56.033 | BGP KEEPALIVE | ISPA-R1 -> HQ1-CORE-R1 | 73 | 9 |
-| 4 | 11:11:56.594 | BGP KEEPALIVE | ISPB-R1 -> HQ1-CORE-R2 | 73 | 4 |
-| 5 | 11:11:59.008 | BGP KEEPALIVE | HQ1-CORE-R1 -> ISPA-R1 | 73 | 12 |
-| 6 | 11:11:59.271 | ICMP unreachable, admin prohibited | ISPA-R1 -> HQ1-CORE-R1 | 70 | 15 |
-| 7 | 11:12:14.637 | BGP NOTIFICATION | HQ1-CORE-R1 -> ISPA-R1 | 75 | 23 |
-| 8 | 11:12:14.643 | BGP UPDATE | ISPB-R1 -> HQ1-CORE-R2 | 110 | 14 |
-| 9 | 11:12:44.741 | BGP UPDATE | ISPB-R1 -> HQ1-CORE-R2 | 82 | 21 |
-| 10 | 11:14:00.291 | BGP OPEN | HQ1-CORE-R1 -> ISPA-R1 | 111 | 114 |
-| 11 | 11:14:00.292 | BGP OPEN | ISPA-R1 -> HQ1-CORE-R1 | 111 | 116 |
-| 12 | 11:14:00.295 | BGP ROUTE-REFRESH | ISPA-R1 -> HQ1-CORE-R1 | 77 | 120 |
-| 13 | 11:14:00.298 | BGP UPDATE | ISPA-R1 -> HQ1-CORE-R1 | 426 | 121 |
-| 14 | 11:14:00.300 | BGP UPDATE | HQ1-CORE-R1 -> ISPA-R1 | 196 | 123 |
-| 15 | 11:14:00.302 | BGP UPDATE | ISPA-R1 -> HQ1-CORE-R1 | 110 | 125 |
-| 16 | 11:14:00.304 | BGP UPDATE | ISPB-R1 -> HQ1-CORE-R2 | 110 | 67 |
+| 1 | T+0.593s | ICMP echo request | HQ1-CORE-R1 -> ISPA-R1 | 78 | 2 |
+| 2 | T+0.595s | ICMP echo reply | ISPA-R1 -> HQ1-CORE-R1 | 78 | 3 |
+| 3 | T+7.356s | BGP KEEPALIVE | ISPA-R1 -> HQ1-CORE-R1 | 73 | 9 |
+| 4 | T+7.916s | BGP KEEPALIVE | ISPB-R1 -> HQ1-CORE-R2 | 73 | 4 |
+| 5 | T+10.330s | BGP KEEPALIVE | HQ1-CORE-R1 -> ISPA-R1 | 73 | 12 |
+| 6 | T+10.593s | ICMP unreachable, admin prohibited | ISPA-R1 -> HQ1-CORE-R1 | 70 | 15 |
+| 7 | T+25.959s | BGP NOTIFICATION | HQ1-CORE-R1 -> ISPA-R1 | 75 | 23 |
+| 8 | T+25.966s | BGP UPDATE | ISPB-R1 -> HQ1-CORE-R2 | 110 | 14 |
+| 9 | T+56.064s | BGP UPDATE | ISPB-R1 -> HQ1-CORE-R2 | 82 | 21 |
+| 10 | T+131.613s | BGP OPEN | HQ1-CORE-R1 -> ISPA-R1 | 111 | 114 |
+| 11 | T+131.615s | BGP OPEN | ISPA-R1 -> HQ1-CORE-R1 | 111 | 116 |
+| 12 | T+131.617s | BGP ROUTE-REFRESH | ISPA-R1 -> HQ1-CORE-R1 | 77 | 120 |
+| 13 | T+131.621s | BGP UPDATE | ISPA-R1 -> HQ1-CORE-R1 | 426 | 121 |
+| 14 | T+131.622s | BGP UPDATE | HQ1-CORE-R1 -> ISPA-R1 | 196 | 123 |
+| 15 | T+131.624s | BGP UPDATE | ISPA-R1 -> HQ1-CORE-R1 | 110 | 125 |
+| 16 | T+131.626s | BGP UPDATE | ISPB-R1 -> HQ1-CORE-R2 | 110 | 67 |
 
 Packets decoded field by field:
 
 #### #1 ICMP echo request: HQ1-CORE-R1 -> ISPA-R1
 
-11:11:49.270 (+0.593 s), frame 2, 78 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
+T+0.593s (+0.593 s), frame 2, 78 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
 
 The probe itself.
 
@@ -231,7 +231,7 @@ The probe itself.
 
 #### #2 ICMP echo reply: ISPA-R1 -> HQ1-CORE-R1
 
-11:11:49.272 (+0.595 s), frame 3, 78 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
+T+0.595s (+0.595 s), frame 3, 78 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
 
 The target answering.
 
@@ -271,7 +271,7 @@ The target answering.
 
 #### #3 BGP KEEPALIVE: ISPA-R1 -> HQ1-CORE-R1
 
-11:11:56.033 (+7.356 s), frame 9, 73 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
+T+7.356s (+7.356 s), frame 9, 73 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
 
 Header only: marker, length 19, type 4. Nothing else in it. Its whole job is to reset the peer's hold timer.
 
@@ -326,7 +326,7 @@ Header only: marker, length 19, type 4. Nothing else in it. Its whole job is to 
 
 #### #4 BGP KEEPALIVE: ISPB-R1 -> HQ1-CORE-R2
 
-11:11:56.594 (+7.916 s), frame 4, 73 bytes, HQ1-CORE-R2 Et0/2 <-> ISPB-R1 Et0/2
+T+7.916s (+7.916 s), frame 4, 73 bytes, HQ1-CORE-R2 Et0/2 <-> ISPB-R1 Et0/2
 
 Header only: marker, length 19, type 4. Nothing else in it. Its whole job is to reset the peer's hold timer.
 
@@ -381,7 +381,7 @@ Header only: marker, length 19, type 4. Nothing else in it. Its whole job is to 
 
 #### #5 BGP KEEPALIVE: HQ1-CORE-R1 -> ISPA-R1
 
-11:11:59.008 (+10.330 s), frame 12, 73 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
+T+10.330s (+10.330 s), frame 12, 73 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
 
 Header only: marker, length 19, type 4. Nothing else in it. Its whole job is to reset the peer's hold timer.
 
@@ -436,7 +436,7 @@ Header only: marker, length 19, type 4. Nothing else in it. Its whole job is to 
 
 #### #6 ICMP unreachable, admin prohibited: ISPA-R1 -> HQ1-CORE-R1
 
-11:11:59.271 (+10.593 s), frame 15, 70 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
+T+10.593s (+10.593 s), frame 15, 70 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
 
 A router on the path refusing the probe, with the original packet's header quoted inside.
 
@@ -470,7 +470,7 @@ A router on the path refusing the probe, with the original packet's header quote
 
 #### #7 BGP NOTIFICATION: HQ1-CORE-R1 -> ISPA-R1
 
-11:12:14.637 (+25.959 s), frame 23, 75 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
+T+25.959s (+25.959 s), frame 23, 75 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
 
 The last BGP message of a session: an error code and subcode, then the sender closes TCP.
 
@@ -527,7 +527,7 @@ The last BGP message of a session: an error code and subcode, then the sender cl
 
 #### #8 BGP UPDATE: ISPB-R1 -> HQ1-CORE-R2
 
-11:12:14.643 (+25.966 s), frame 14, 110 bytes, HQ1-CORE-R2 Et0/2 <-> ISPB-R1 Et0/2
+T+25.966s (+25.966 s), frame 14, 110 bytes, HQ1-CORE-R2 Et0/2 <-> ISPB-R1 Et0/2
 
 Announces and/or withdraws prefixes. Withdrawn routes first, then the path attributes, then the prefixes (NLRI) that share them.
 
@@ -624,7 +624,7 @@ Announces and/or withdraws prefixes. Withdrawn routes first, then the path attri
 
 #### #9 BGP UPDATE: ISPB-R1 -> HQ1-CORE-R2
 
-11:12:44.741 (+56.064 s), frame 21, 82 bytes, HQ1-CORE-R2 Et0/2 <-> ISPB-R1 Et0/2
+T+56.064s (+56.064 s), frame 21, 82 bytes, HQ1-CORE-R2 Et0/2 <-> ISPB-R1 Et0/2
 
 Announces and/or withdraws prefixes. Withdrawn routes first, then the path attributes, then the prefixes (NLRI) that share them.
 
@@ -685,7 +685,7 @@ Announces and/or withdraws prefixes. Withdrawn routes first, then the path attri
 
 #### #10 BGP OPEN: HQ1-CORE-R1 -> ISPA-R1
 
-11:14:00.291 (+131.613 s), frame 114, 111 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
+T+131.613s (+131.613 s), frame 114, 111 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
 
 Starts the session: version, AS, hold time, router ID, capabilities.
 
@@ -780,7 +780,7 @@ Starts the session: version, AS, hold time, router ID, capabilities.
 
 #### #11 BGP OPEN: ISPA-R1 -> HQ1-CORE-R1
 
-11:14:00.292 (+131.615 s), frame 116, 111 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
+T+131.615s (+131.615 s), frame 116, 111 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
 
 Starts the session: version, AS, hold time, router ID, capabilities.
 
@@ -875,7 +875,7 @@ Starts the session: version, AS, hold time, router ID, capabilities.
 
 #### #12 BGP ROUTE-REFRESH: ISPA-R1 -> HQ1-CORE-R1
 
-11:14:00.295 (+131.617 s), frame 120, 77 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
+T+131.617s (+131.617 s), frame 120, 77 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
 
 Asks the peer to resend its table, or (enhanced route refresh) marks the start (BoRR) or end (EoRR) of a resend.
 
@@ -933,7 +933,7 @@ Asks the peer to resend its table, or (enhanced route refresh) marks the start (
 
 #### #13 BGP UPDATE: ISPA-R1 -> HQ1-CORE-R1
 
-11:14:00.298 (+131.621 s), frame 121, 426 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
+T+131.621s (+131.621 s), frame 121, 426 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
 
 Announces and/or withdraws prefixes. Withdrawn routes first, then the path attributes, then the prefixes (NLRI) that share them.
 
@@ -1283,7 +1283,7 @@ Announces and/or withdraws prefixes. Withdrawn routes first, then the path attri
 
 #### #14 BGP UPDATE: HQ1-CORE-R1 -> ISPA-R1
 
-11:14:00.300 (+131.622 s), frame 123, 196 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
+T+131.622s (+131.622 s), frame 123, 196 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
 
 Announces and/or withdraws prefixes. Withdrawn routes first, then the path attributes, then the prefixes (NLRI) that share them.
 
@@ -1444,7 +1444,7 @@ Announces and/or withdraws prefixes. Withdrawn routes first, then the path attri
 
 #### #15 BGP UPDATE: ISPA-R1 -> HQ1-CORE-R1
 
-11:14:00.302 (+131.624 s), frame 125, 110 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
+T+131.624s (+131.624 s), frame 125, 110 bytes, HQ1-CORE-R1 Et0/2 <-> ISPA-R1 Et0/2
 
 Announces and/or withdraws prefixes. Withdrawn routes first, then the path attributes, then the prefixes (NLRI) that share them.
 
@@ -1543,7 +1543,7 @@ Announces and/or withdraws prefixes. Withdrawn routes first, then the path attri
 
 #### #16 BGP UPDATE: ISPB-R1 -> HQ1-CORE-R2
 
-11:14:00.304 (+131.626 s), frame 67, 110 bytes, HQ1-CORE-R2 Et0/2 <-> ISPB-R1 Et0/2
+T+131.626s (+131.626 s), frame 67, 110 bytes, HQ1-CORE-R2 Et0/2 <-> ISPB-R1 Et0/2
 
 Announces and/or withdraws prefixes. Withdrawn routes first, then the path attributes, then the prefixes (NLRI) that share them.
 
@@ -1646,68 +1646,68 @@ Announces and/or withdraws prefixes. Withdrawn routes first, then the path attri
 
 | Peers | Up when capture started | Messages | Keepalive rhythm | Ended | Reconnect attempts |
 |---|---|---|---|---|---|
-| ISPA-R1 (100.100.255.1) <-> HQ1-CORE-R1 (100.100.255.2) | opened in capture | KEEPALIVE 6, NOTIFICATION 1, OPEN 2, ROUTE-REFRESH 2, UPDATE 11 | - | closed by HQ1-CORE-R1 (100.100.255.2) at 11:12:14.637: Cease / Administrative shutdown; re-established at 11:14:00.291 (OPEN), down 105.7 s | 9 refused, 1 accepted |
+| ISPA-R1 (100.100.255.1) <-> HQ1-CORE-R1 (100.100.255.2) | opened in capture | KEEPALIVE 6, NOTIFICATION 1, OPEN 2, ROUTE-REFRESH 2, UPDATE 11 | - | closed by HQ1-CORE-R1 (100.100.255.2) at T+25.959s: Cease / Administrative shutdown; re-established at T+131.613s (OPEN), down 105.7 s | 9 refused, 1 accepted |
 | ISPB-R1 (100.200.255.1) <-> HQ1-CORE-R2 (100.200.255.2) | yes, no OPEN seen | KEEPALIVE 5, UPDATE 3 | ISPB-R1 every 26.7 s (18-52 s); HQ1-CORE-R2 every 53.8 s (52-55 s) | still up at the end | - |
 
 **UPDATE messages (announce and withdraw)**
 
 | Clock | From -> to | Announces | Withdraws | AS_PATH | NEXT_HOP | Other attributes | Frame |
 |---|---|---|---|---|---|---|---|
-| 11:14:00.298 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | 203.0.113.0/24 | - | 65100 65002 | 100.100.255.1 | origin IGP | 121 |
-| 11:14:00.298 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | 198.51.100.0/25 | - | 65100 65200 65001 65001 65001 65001 | 100.100.255.1 | origin IGP | 121 |
-| 11:14:00.298 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | 198.51.100.128/25, 198.51.100.0/24 | - | 65100 65200 65001 | 100.100.255.1 | origin IGP | 121 |
-| 11:14:00.298 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | 100.200.0.0/16 | - | 65100 65200 | 100.100.255.1 | origin IGP | 121 |
-| 11:14:00.298 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | 100.100.0.0/16 | - | 65100 | 100.100.255.1 | origin IGP, MED 0 | 121 |
-| 11:14:00.298 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | 0.0.0.0/0 | - | 65100 | 100.100.255.1 | origin IGP | 121 |
-| 11:14:00.298 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | - | - | - | - | - | 121 |
-| 11:14:00.300 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | 198.51.100.128/25 | - | 65001 65001 65001 65001 | 100.100.255.2 | origin IGP | 123 |
-| 11:14:00.300 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | 198.51.100.0/25, 198.51.100.0/24 | - | 65001 | 100.100.255.2 | origin IGP, MED 0 | 123 |
-| 11:14:00.300 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | - | - | - | - | - | 123 |
-| 11:14:00.302 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | 198.51.100.0/25, 198.51.100.0/24 | - | 65100 65001 | 100.100.255.2 | origin IGP | 125 |
-| 11:12:14.643 | ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2) | 198.51.100.0/25 | - | 65200 65100 65001 | 100.200.255.1 | origin IGP | 14 |
-| 11:12:44.741 | ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2) | - | 198.51.100.0/25 | - | - | - | 21 |
-| 11:14:00.304 | ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2) | 198.51.100.0/25 | - | 65200 65100 65001 | 100.200.255.1 | origin IGP | 67 |
+| T+131.621s | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | 203.0.113.0/24 | - | 65100 65002 | 100.100.255.1 | origin IGP | 121 |
+| T+131.621s | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | 198.51.100.0/25 | - | 65100 65200 65001 65001 65001 65001 | 100.100.255.1 | origin IGP | 121 |
+| T+131.621s | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | 198.51.100.128/25, 198.51.100.0/24 | - | 65100 65200 65001 | 100.100.255.1 | origin IGP | 121 |
+| T+131.621s | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | 100.200.0.0/16 | - | 65100 65200 | 100.100.255.1 | origin IGP | 121 |
+| T+131.621s | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | 100.100.0.0/16 | - | 65100 | 100.100.255.1 | origin IGP, MED 0 | 121 |
+| T+131.621s | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | 0.0.0.0/0 | - | 65100 | 100.100.255.1 | origin IGP | 121 |
+| T+131.621s | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | - | - | - | - | - | 121 |
+| T+131.622s | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | 198.51.100.128/25 | - | 65001 65001 65001 65001 | 100.100.255.2 | origin IGP | 123 |
+| T+131.622s | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | 198.51.100.0/25, 198.51.100.0/24 | - | 65001 | 100.100.255.2 | origin IGP, MED 0 | 123 |
+| T+131.622s | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | - | - | - | - | - | 123 |
+| T+131.624s | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | 198.51.100.0/25, 198.51.100.0/24 | - | 65100 65001 | 100.100.255.2 | origin IGP | 125 |
+| T+25.966s | ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2) | 198.51.100.0/25 | - | 65200 65100 65001 | 100.200.255.1 | origin IGP | 14 |
+| T+56.064s | ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2) | - | 198.51.100.0/25 | - | - | - | 21 |
+| T+131.626s | ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2) | 198.51.100.0/25 | - | 65200 65100 65001 | 100.200.255.1 | origin IGP | 67 |
 
 **NOTIFICATION messages**
 
 | Clock | From -> to | Reason | Frame |
 |---|---|---|---|
-| 11:12:14.637 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | Cease / Administrative shutdown | 23 |
+| T+25.959s | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | Cease / Administrative shutdown | 23 |
 
 **Every BGP message on the wire**
 
 | Clock | At (s) | From -> to | Message | BGP bytes | Frame |
 |---|---|---|---|---|---|
-| 11:11:56.033 | 7.36 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | KEEPALIVE | 19 | 9 |
-| 11:11:56.594 | 7.92 | ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2) | KEEPALIVE | 19 | 4 |
-| 11:11:59.008 | 10.33 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | KEEPALIVE | 19 | 12 |
-| 11:12:07.271 | 18.59 | HQ1-CORE-R2 (100.200.255.2) -> ISPB-R1 (100.200.255.1) | KEEPALIVE | 19 | 10 |
-| 11:12:14.637 | 25.96 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | NOTIFICATION: Cease / Administrative shutdown | 21 | 23 |
-| 11:12:14.643 | 25.97 | ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2) | UPDATE: +1 / -0 prefix(es) | 56 | 14 |
-| 11:12:44.741 | 56.06 | ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2) | UPDATE: +0 / -1 prefix(es) | 28 | 21 |
-| 11:13:02.578 | 73.90 | HQ1-CORE-R2 (100.200.255.2) -> ISPB-R1 (100.200.255.1) | KEEPALIVE | 19 | 30 |
-| 11:13:36.956 | 108.28 | ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2) | KEEPALIVE | 19 | 53 |
-| 11:13:54.814 | 126.14 | HQ1-CORE-R2 (100.200.255.2) -> ISPB-R1 (100.200.255.1) | KEEPALIVE | 19 | 65 |
-| 11:14:00.291 | 131.61 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | OPEN | 57 | 114 |
-| 11:14:00.292 | 131.61 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | OPEN | 57 | 116 |
-| 11:14:00.292 | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | KEEPALIVE | 19 | 117 |
-| 11:14:00.294 | 131.62 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | KEEPALIVE | 19 | 119 |
-| 11:14:00.295 | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | ROUTE-REFRESH BoRR (begin) | 23 | 120 |
-| 11:14:00.298 | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | UPDATE: +1 / -0 prefix(es) | 51 | 121 |
-| 11:14:00.298 | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | UPDATE (End-of-RIB) | 23 | 121 |
-| 11:14:00.298 | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | ROUTE-REFRESH EoRR (end) | 23 | 121 |
-| 11:14:00.298 | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | UPDATE: +1 / -0 prefix(es) | 44 | 121 |
-| 11:14:00.298 | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | UPDATE: +1 / -0 prefix(es) | 53 | 121 |
-| 11:14:00.298 | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | UPDATE: +1 / -0 prefix(es) | 50 | 121 |
-| 11:14:00.298 | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | UPDATE: +2 / -0 prefix(es) | 60 | 121 |
-| 11:14:00.298 | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | UPDATE: +1 / -0 prefix(es) | 68 | 121 |
-| 11:14:00.300 | 131.62 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | KEEPALIVE | 19 | 122 |
-| 11:14:00.300 | 131.62 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | UPDATE: +1 / -0 prefix(es) | 60 | 123 |
-| 11:14:00.300 | 131.62 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | UPDATE (End-of-RIB) | 23 | 123 |
-| 11:14:00.300 | 131.62 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | UPDATE: +2 / -0 prefix(es) | 59 | 123 |
-| 11:14:00.301 | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | KEEPALIVE | 19 | 124 |
-| 11:14:00.302 | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | UPDATE: +2 / -0 prefix(es) | 56 | 125 |
-| 11:14:00.304 | 131.63 | ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2) | UPDATE: +1 / -0 prefix(es) | 56 | 67 |
+| T+7.356s | 7.36 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | KEEPALIVE | 19 | 9 |
+| T+7.916s | 7.92 | ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2) | KEEPALIVE | 19 | 4 |
+| T+10.330s | 10.33 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | KEEPALIVE | 19 | 12 |
+| T+18.594s | 18.59 | HQ1-CORE-R2 (100.200.255.2) -> ISPB-R1 (100.200.255.1) | KEEPALIVE | 19 | 10 |
+| T+25.959s | 25.96 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | NOTIFICATION: Cease / Administrative shutdown | 21 | 23 |
+| T+25.966s | 25.97 | ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2) | UPDATE: +1 / -0 prefix(es) | 56 | 14 |
+| T+56.064s | 56.06 | ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2) | UPDATE: +0 / -1 prefix(es) | 28 | 21 |
+| T+73.900s | 73.90 | HQ1-CORE-R2 (100.200.255.2) -> ISPB-R1 (100.200.255.1) | KEEPALIVE | 19 | 30 |
+| T+108.279s | 108.28 | ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2) | KEEPALIVE | 19 | 53 |
+| T+126.137s | 126.14 | HQ1-CORE-R2 (100.200.255.2) -> ISPB-R1 (100.200.255.1) | KEEPALIVE | 19 | 65 |
+| T+131.613s | 131.61 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | OPEN | 57 | 114 |
+| T+131.615s | 131.61 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | OPEN | 57 | 116 |
+| T+131.615s | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | KEEPALIVE | 19 | 117 |
+| T+131.616s | 131.62 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | KEEPALIVE | 19 | 119 |
+| T+131.617s | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | ROUTE-REFRESH BoRR (begin) | 23 | 120 |
+| T+131.621s | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | UPDATE: +1 / -0 prefix(es) | 51 | 121 |
+| T+131.621s | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | UPDATE (End-of-RIB) | 23 | 121 |
+| T+131.621s | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | ROUTE-REFRESH EoRR (end) | 23 | 121 |
+| T+131.621s | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | UPDATE: +1 / -0 prefix(es) | 44 | 121 |
+| T+131.621s | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | UPDATE: +1 / -0 prefix(es) | 53 | 121 |
+| T+131.621s | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | UPDATE: +1 / -0 prefix(es) | 50 | 121 |
+| T+131.621s | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | UPDATE: +2 / -0 prefix(es) | 60 | 121 |
+| T+131.621s | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | UPDATE: +1 / -0 prefix(es) | 68 | 121 |
+| T+131.622s | 131.62 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | KEEPALIVE | 19 | 122 |
+| T+131.622s | 131.62 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | UPDATE: +1 / -0 prefix(es) | 60 | 123 |
+| T+131.622s | 131.62 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | UPDATE (End-of-RIB) | 23 | 123 |
+| T+131.622s | 131.62 | HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1) | UPDATE: +2 / -0 prefix(es) | 59 | 123 |
+| T+131.624s | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | KEEPALIVE | 19 | 124 |
+| T+131.624s | 131.62 | ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2) | UPDATE: +2 / -0 prefix(es) | 56 | 125 |
+| T+131.626s | 131.63 | ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2) | UPDATE: +1 / -0 prefix(es) | 56 | 67 |
 
 ### Probes (IP SLA and other periodic pings)
 
@@ -1717,7 +1717,7 @@ Announces and/or withdraws prefixes. Withdrawn routes first, then the path attri
 
 | Source -> target | Interval | Probes | Answered | Failed | Median RTT | Changes |
 |---|---|---|---|---|---|---|
-| 100.100.255.2 -> 100.200.1.1 | 5.0 s | 32 | 15 | 17 | 2.5 ms | 11:11:59.269 failing (ICMP 3/13 communication administratively prohibited (ACL)); 11:13:24.269 ok |
+| 100.100.255.2 -> 100.200.1.1 | 5.0 s | 32 | 15 | 17 | 2.5 ms | T+10.592s failing (ICMP 3/13 communication administratively prohibited (ACL)); T+95.592s ok |
 
 ### Link and Layer 2
 
@@ -1851,8 +1851,8 @@ Largest frame 426 B. SYN MSS 1460-1460.
    "bgp",
    "icmp"
   ],
-  "when": "11:11:59",
-  "when_t": 10.322,
+  "when": "+10.6",
+  "when_t": 10.6,
   "display_filter": ""
  },
  "overview": {
@@ -1860,7 +1860,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
   "duration_s": 155.596,
   "bytes": 26482.0,
   "bytes_h": "25.9 KB",
-  "start": "2026-11-25 11:11:48 CST",
+  "start": "",
   "avg_pps": 1.4,
   "focus_packets": 216,
   "tcp_streams": 13,
@@ -1870,14 +1870,14 @@ Largest frame 426 B. SYN MSS 1460-1460.
   {
    "severity": "warning",
    "category": "probes",
-   "title": "Probe to 100.200.1.1 started failing at 11:11:59.269",
-   "detail": "Last answered probe 11:11:54.270; from 11:11:59.269 on: ICMP 3/13 communication administratively prohibited (ACL) from 100.100.255.1. The reporting router is telling you an ACL dropped the probe: the path past it is blocked on purpose. An IP SLA operation counts this as a failure; a track object on it goes down after its delay.",
+   "title": "Probe to 100.200.1.1 started failing at T+10.592s",
+   "detail": "Last answered probe T+5.592s; from T+10.592s on: ICMP 3/13 communication administratively prohibited (ACL) from 100.100.255.1. The reporting router is telling you an ACL dropped the probe: the path past it is blocked on purpose. An IP SLA operation counts this as a failure; a track object on it goes down after its delay.",
    "evidence": "icmp && ip.addr == 100.200.1.1 && icmp.type != 8",
    "frames": [
     15
    ],
    "metrics": {
-    "from_when_s": 0.3,
+    "from_when_s": -0.0,
     "near_when": true
    }
   },
@@ -1885,13 +1885,13 @@ Largest frame 426 B. SYN MSS 1460-1460.
    "severity": "warning",
    "category": "bgp",
    "title": "BGP session closed by HQ1-CORE-R1: Cease / Administrative shutdown",
-   "detail": "ISPA-R1 (100.100.255.1) <-> HQ1-CORE-R1 (100.100.255.2): HQ1-CORE-R1 (100.100.255.2) sent a NOTIFICATION (Cease / Administrative shutdown) at 11:12:14.637 and closed TCP. Administrative shutdown means the sender's own config shut the neighbor: a person, or a script / EEM applet. ",
+   "detail": "ISPA-R1 (100.100.255.1) <-> HQ1-CORE-R1 (100.100.255.2): HQ1-CORE-R1 (100.100.255.2) sent a NOTIFICATION (Cease / Administrative shutdown) at T+25.959s and closed TCP. Administrative shutdown means the sender's own config shut the neighbor: a person, or a script / EEM applet. ",
    "evidence": "bgp.type == 3 && ip.src == 100.100.255.2",
    "frames": [
     23
    ],
    "metrics": {
-    "from_when_s": 15.6,
+    "from_when_s": 15.4,
     "near_when": true
    }
   },
@@ -1899,7 +1899,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
    "severity": "warning",
    "category": "icmp",
    "title": "Forwarding loop for 198.51.100.10: 9 packet(s) died of TTL past this capture point",
-   "detail": "Packets from 34.107.243.93 to 198.51.100.10 crossed this link with TTL 115 and 198.51.100.140 answered TTL-exceeded about 64 ms later, quoting TTL 1: each one went round about 114 more hops before dying. A traceroute starts with TTL 1, 2, 3..., so a high TTL here means a loop beyond the capture point, not a traceroute (11:13:17.714 to 11:13:49.770).",
+   "detail": "Packets from 34.107.243.93 to 198.51.100.10 crossed this link with TTL 115 and 198.51.100.140 answered TTL-exceeded about 64 ms later, quoting TTL 1: each one went round about 114 more hops before dying. A traceroute starts with TTL 1, 2, 3..., so a high TTL here means a loop beyond the capture point, not a traceroute (T+89.036s to T+121.093s).",
    "evidence": "icmp.type == 11 && icmp.ip.dst == 198.51.100.10 || ip.dst == 198.51.100.10",
    "frames": [
     36,
@@ -1915,7 +1915,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
    "metrics": {
     "packets": 9,
     "hops": 114,
-    "from_when_s": 25.7,
+    "from_when_s": 25.4,
     "near_when": true
    }
   },
@@ -1941,34 +1941,34 @@ Largest frame 426 B. SYN MSS 1460-1460.
    "severity": "info",
    "category": "bgp",
    "title": "9 reconnect attempt(s) refused",
-   "detail": "ISPA-R1 (100.100.255.1) kept opening TCP 179 to HQ1-CORE-R1 (100.100.255.2) (11:12:24.715 to 11:13:56.892, every 8-14 s) and every SYN got a RST back. A shut-down or unconfigured neighbor refuses the connection; the other side keeps trying on its connect-retry timer.",
+   "detail": "ISPA-R1 (100.100.255.1) kept opening TCP 179 to HQ1-CORE-R1 (100.100.255.2) (T+36.038s to T+128.215s, every 8-14 s) and every SYN got a RST back. A shut-down or unconfigured neighbor refuses the connection; the other side keeps trying on its connect-retry timer.",
    "evidence": "ip.addr==100.100.255.1 && ip.addr==100.100.255.2 && tcp.port==179 && (tcp.flags.syn == 1 || tcp.flags.reset == 1)",
    "frames": [
     35
    ],
    "metrics": {
-    "from_when_s": 25.7,
+    "from_when_s": 25.4,
     "near_when": true
    }
   },
   {
    "severity": "info",
    "category": "bgp",
-   "title": "Session re-established at 11:14:00.291, down 105.7 s",
-   "detail": "ISPA-R1 (100.100.255.1) <-> HQ1-CORE-R1 (100.100.255.2): OPEN exchange at 11:14:00.291 (HQ1-CORE-R1 AS 65001, hold 180 s, router ID 10.255.1.1; ISPA-R1 AS 65100, hold 180 s, router ID 100.100.254.1; capabilities: 4-byte AS, Enhanced route refresh, Multiprotocol, Route refresh, Route refresh (Cisco)). Each side then sends a KEEPALIVE to confirm, and the table exchange (UPDATEs) follows.",
+   "title": "Session re-established at T+131.613s, down 105.7 s",
+   "detail": "ISPA-R1 (100.100.255.1) <-> HQ1-CORE-R1 (100.100.255.2): OPEN exchange at T+131.613s (HQ1-CORE-R1 AS 65001, hold 180 s, router ID 10.255.1.1; ISPA-R1 AS 65100, hold 180 s, router ID 100.100.254.1; capabilities: 4-byte AS, Enhanced route refresh, Multiprotocol, Route refresh, Route refresh (Cisco)). Each side then sends a KEEPALIVE to confirm, and the table exchange (UPDATEs) follows.",
    "evidence": "bgp.type == 1 && ip.addr == 100.100.255.1",
    "frames": [
     114
    ],
    "metrics": {
-    "from_when_s": 121.3,
+    "from_when_s": 121.0,
     "near_when": false
    }
   },
   {
    "severity": "info",
    "category": "bgp",
-   "title": "7 UPDATEs ISPA-R1 -> HQ1-CORE-R1 at 11:14:00.298: 7 prefix(es) announced, End-of-RIB",
+   "title": "7 UPDATEs ISPA-R1 -> HQ1-CORE-R1 at T+131.621s: 7 prefix(es) announced, End-of-RIB",
    "detail": "Table exchange in one burst: 203.0.113.0/24 (AS_PATH 65100 65002); 198.51.100.0/25 (AS_PATH 65100 65200 65001 65001 65001 65001); 198.51.100.128/25, 198.51.100.0/24 (AS_PATH 65100 65200 65001); 100.200.0.0/16 (AS_PATH 65100 65200); 100.100.0.0/16 (AS_PATH 65100); 0.0.0.0/0 (AS_PATH 65100); End-of-RIB (empty UPDATE: that was the whole table).",
    "evidence": "bgp.type == 2 && ip.src == 100.100.255.1",
    "frames": [
@@ -1981,14 +1981,14 @@ Largest frame 426 B. SYN MSS 1460-1460.
     121
    ],
    "metrics": {
-    "from_when_s": 121.3,
+    "from_when_s": 121.0,
     "near_when": false
    }
   },
   {
    "severity": "info",
    "category": "bgp",
-   "title": "3 UPDATEs HQ1-CORE-R1 -> ISPA-R1 at 11:14:00.300: 3 prefix(es) announced, End-of-RIB",
+   "title": "3 UPDATEs HQ1-CORE-R1 -> ISPA-R1 at T+131.622s: 3 prefix(es) announced, End-of-RIB",
    "detail": "Table exchange in one burst: 198.51.100.128/25 (AS_PATH 65001 65001 65001 65001); 198.51.100.0/25, 198.51.100.0/24 (AS_PATH 65001); End-of-RIB (empty UPDATE: that was the whole table).",
    "evidence": "bgp.type == 2 && ip.src == 100.100.255.2",
    "frames": [
@@ -1997,7 +1997,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
     123
    ],
    "metrics": {
-    "from_when_s": 121.3,
+    "from_when_s": 121.0,
     "near_when": false
    }
   },
@@ -2005,13 +2005,13 @@ Largest frame 426 B. SYN MSS 1460-1460.
    "severity": "info",
    "category": "bgp",
    "title": "UPDATE ISPA-R1 -> HQ1-CORE-R1: announce 198.51.100.0/25, 198.51.100.0/24",
-   "detail": "At 11:14:00.302, AS_PATH 65100 65001, NEXT_HOP 100.100.255.2.",
+   "detail": "At T+131.624s, AS_PATH 65100 65001, NEXT_HOP 100.100.255.2.",
    "evidence": "bgp.type == 2 && ip.src == 100.100.255.1",
    "frames": [
     125
    ],
    "metrics": {
-    "from_when_s": 121.3,
+    "from_when_s": 121.0,
     "near_when": false
    }
   },
@@ -2019,13 +2019,13 @@ Largest frame 426 B. SYN MSS 1460-1460.
    "severity": "info",
    "category": "bgp",
    "title": "UPDATE ISPB-R1 -> HQ1-CORE-R2: announce 198.51.100.0/25",
-   "detail": "At 11:12:14.643, AS_PATH 65200 65100 65001, NEXT_HOP 100.200.255.1.",
+   "detail": "At T+25.966s, AS_PATH 65200 65100 65001, NEXT_HOP 100.200.255.1.",
    "evidence": "bgp.type == 2 && ip.src == 100.200.255.1",
    "frames": [
     14
    ],
    "metrics": {
-    "from_when_s": 0.3,
+    "from_when_s": -0.0,
     "near_when": true
    }
   },
@@ -2033,13 +2033,13 @@ Largest frame 426 B. SYN MSS 1460-1460.
    "severity": "info",
    "category": "bgp",
    "title": "UPDATE ISPB-R1 -> HQ1-CORE-R2: withdraw 198.51.100.0/25",
-   "detail": "At 11:12:44.741.",
+   "detail": "At T+56.064s.",
    "evidence": "bgp.type == 2 && ip.src == 100.200.255.1",
    "frames": [
     21
    ],
    "metrics": {
-    "from_when_s": 15.3,
+    "from_when_s": 15.0,
     "near_when": true
    }
   },
@@ -2047,13 +2047,13 @@ Largest frame 426 B. SYN MSS 1460-1460.
    "severity": "info",
    "category": "bgp",
    "title": "UPDATE ISPB-R1 -> HQ1-CORE-R2: announce 198.51.100.0/25",
-   "detail": "At 11:14:00.304, AS_PATH 65200 65100 65001, NEXT_HOP 100.200.255.1.",
+   "detail": "At T+131.626s, AS_PATH 65200 65100 65001, NEXT_HOP 100.200.255.1.",
    "evidence": "bgp.type == 2 && ip.src == 100.200.255.1",
    "frames": [
     67
    ],
    "metrics": {
-    "from_when_s": 69.7,
+    "from_when_s": 69.4,
     "near_when": false
    }
   },
@@ -2070,13 +2070,13 @@ Largest frame 426 B. SYN MSS 1460-1460.
    "severity": "info",
    "category": "probes",
    "title": "15.4 s after the first failed probe: BGP NOTIFICATION 100.100.255.2 -> 100.100.255.1",
-   "detail": "First failed probe 11:11:59.269, then BGP NOTIFICATION 100.100.255.2 -> 100.100.255.1 at 11:12:14.637. When a probe drives a track object, the gap is the track's `delay down` plus the time an EEM applet (or the routing process) takes to act.",
+   "detail": "First failed probe T+10.592s, then BGP NOTIFICATION 100.100.255.2 -> 100.100.255.1 at T+25.959s. When a probe drives a track object, the gap is the track's `delay down` plus the time an EEM applet (or the routing process) takes to act.",
    "evidence": "bgp.type == 3",
    "frames": [
     23
    ],
    "metrics": {
-    "from_when_s": 15.6,
+    "from_when_s": 15.4,
     "near_when": true
    }
   },
@@ -2106,7 +2106,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
     42
    ],
    "metrics": {
-    "from_when_s": 0.3,
+    "from_when_s": -0.0,
     "near_when": true
    }
   },
@@ -2127,7 +2127,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
     97
    ],
    "metrics": {
-    "from_when_s": 25.7,
+    "from_when_s": 25.4,
     "near_when": true
    }
   },
@@ -2405,7 +2405,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       0
      ],
      "bin_s": 2.593,
-     "when": 10.322
+     "when": 10.6
     }
    },
    "tables": [
@@ -2560,7 +2560,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "n": 1,
       "kind": "ICMP echo request",
       "t": 0.593,
-      "clock": "11:11:49.270",
+      "clock": "T+0.593s",
       "from": "HQ1-CORE-R1",
       "to": "ISPA-R1",
       "src": "100.100.255.2",
@@ -2812,7 +2812,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "n": 2,
       "kind": "ICMP echo reply",
       "t": 0.595,
-      "clock": "11:11:49.272",
+      "clock": "T+0.595s",
       "from": "ISPA-R1",
       "to": "HQ1-CORE-R1",
       "src": "100.200.1.1",
@@ -3064,7 +3064,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "n": 3,
       "kind": "BGP KEEPALIVE",
       "t": 7.356,
-      "clock": "11:11:56.033",
+      "clock": "T+7.356s",
       "from": "ISPA-R1",
       "to": "HQ1-CORE-R1",
       "src": "100.100.255.1",
@@ -3420,7 +3420,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "n": 4,
       "kind": "BGP KEEPALIVE",
       "t": 7.916,
-      "clock": "11:11:56.594",
+      "clock": "T+7.916s",
       "from": "ISPB-R1",
       "to": "HQ1-CORE-R2",
       "src": "100.200.255.1",
@@ -3776,7 +3776,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "n": 5,
       "kind": "BGP KEEPALIVE",
       "t": 10.33,
-      "clock": "11:11:59.008",
+      "clock": "T+10.330s",
       "from": "HQ1-CORE-R1",
       "to": "ISPA-R1",
       "src": "100.100.255.2",
@@ -4132,7 +4132,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "n": 6,
       "kind": "ICMP unreachable, admin prohibited",
       "t": 10.593,
-      "clock": "11:11:59.271",
+      "clock": "T+10.593s",
       "from": "ISPA-R1",
       "to": "HQ1-CORE-R1",
       "src": "100.100.255.1",
@@ -4344,7 +4344,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "n": 7,
       "kind": "BGP NOTIFICATION",
       "t": 25.959,
-      "clock": "11:12:14.637",
+      "clock": "T+25.959s",
       "from": "HQ1-CORE-R1",
       "to": "ISPA-R1",
       "src": "100.100.255.2",
@@ -4714,7 +4714,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "n": 8,
       "kind": "BGP UPDATE",
       "t": 25.966,
-      "clock": "11:12:14.643",
+      "clock": "T+25.966s",
       "from": "ISPB-R1",
       "to": "HQ1-CORE-R2",
       "src": "100.200.255.1",
@@ -5369,7 +5369,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "n": 9,
       "kind": "BGP UPDATE",
       "t": 56.064,
-      "clock": "11:12:44.741",
+      "clock": "T+56.064s",
       "from": "ISPB-R1",
       "to": "HQ1-CORE-R2",
       "src": "100.200.255.1",
@@ -5770,7 +5770,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "n": 10,
       "kind": "BGP OPEN",
       "t": 131.613,
-      "clock": "11:14:00.291",
+      "clock": "T+131.613s",
       "from": "HQ1-CORE-R1",
       "to": "ISPA-R1",
       "src": "100.100.255.2",
@@ -6397,7 +6397,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "n": 11,
       "kind": "BGP OPEN",
       "t": 131.615,
-      "clock": "11:14:00.292",
+      "clock": "T+131.615s",
       "from": "ISPA-R1",
       "to": "HQ1-CORE-R1",
       "src": "100.100.255.1",
@@ -7024,7 +7024,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "n": 12,
       "kind": "BGP ROUTE-REFRESH",
       "t": 131.617,
-      "clock": "11:14:00.295",
+      "clock": "T+131.617s",
       "from": "ISPA-R1",
       "to": "HQ1-CORE-R1",
       "src": "100.100.255.1",
@@ -7401,7 +7401,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "n": 13,
       "kind": "BGP UPDATE",
       "t": 131.621,
-      "clock": "11:14:00.298",
+      "clock": "T+131.621s",
       "from": "ISPA-R1",
       "to": "HQ1-CORE-R1",
       "src": "100.100.255.1",
@@ -9867,7 +9867,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "n": 14,
       "kind": "BGP UPDATE",
       "t": 131.622,
-      "clock": "11:14:00.300",
+      "clock": "T+131.622s",
       "from": "HQ1-CORE-R1",
       "to": "ISPA-R1",
       "src": "100.100.255.2",
@@ -10980,7 +10980,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "n": 15,
       "kind": "BGP UPDATE",
       "t": 131.624,
-      "clock": "11:14:00.302",
+      "clock": "T+131.624s",
       "from": "ISPA-R1",
       "to": "HQ1-CORE-R1",
       "src": "100.100.255.1",
@@ -11650,7 +11650,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "n": 16,
       "kind": "BGP UPDATE",
       "t": 131.626,
-      "clock": "11:14:00.304",
+      "clock": "T+131.626s",
       "from": "ISPB-R1",
       "to": "HQ1-CORE-R2",
       "src": "100.200.255.1",
@@ -12321,7 +12321,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
      "rows": [
       [
        1,
-       "11:11:49.270",
+       "T+0.593s",
        "ICMP echo request",
        "HQ1-CORE-R1 -> ISPA-R1",
        78,
@@ -12329,7 +12329,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       ],
       [
        2,
-       "11:11:49.272",
+       "T+0.595s",
        "ICMP echo reply",
        "ISPA-R1 -> HQ1-CORE-R1",
        78,
@@ -12337,7 +12337,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       ],
       [
        3,
-       "11:11:56.033",
+       "T+7.356s",
        "BGP KEEPALIVE",
        "ISPA-R1 -> HQ1-CORE-R1",
        73,
@@ -12345,7 +12345,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       ],
       [
        4,
-       "11:11:56.594",
+       "T+7.916s",
        "BGP KEEPALIVE",
        "ISPB-R1 -> HQ1-CORE-R2",
        73,
@@ -12353,7 +12353,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       ],
       [
        5,
-       "11:11:59.008",
+       "T+10.330s",
        "BGP KEEPALIVE",
        "HQ1-CORE-R1 -> ISPA-R1",
        73,
@@ -12361,7 +12361,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       ],
       [
        6,
-       "11:11:59.271",
+       "T+10.593s",
        "ICMP unreachable, admin prohibited",
        "ISPA-R1 -> HQ1-CORE-R1",
        70,
@@ -12369,7 +12369,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       ],
       [
        7,
-       "11:12:14.637",
+       "T+25.959s",
        "BGP NOTIFICATION",
        "HQ1-CORE-R1 -> ISPA-R1",
        75,
@@ -12377,7 +12377,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       ],
       [
        8,
-       "11:12:14.643",
+       "T+25.966s",
        "BGP UPDATE",
        "ISPB-R1 -> HQ1-CORE-R2",
        110,
@@ -12385,7 +12385,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       ],
       [
        9,
-       "11:12:44.741",
+       "T+56.064s",
        "BGP UPDATE",
        "ISPB-R1 -> HQ1-CORE-R2",
        82,
@@ -12393,7 +12393,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       ],
       [
        10,
-       "11:14:00.291",
+       "T+131.613s",
        "BGP OPEN",
        "HQ1-CORE-R1 -> ISPA-R1",
        111,
@@ -12401,7 +12401,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       ],
       [
        11,
-       "11:14:00.292",
+       "T+131.615s",
        "BGP OPEN",
        "ISPA-R1 -> HQ1-CORE-R1",
        111,
@@ -12409,7 +12409,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       ],
       [
        12,
-       "11:14:00.295",
+       "T+131.617s",
        "BGP ROUTE-REFRESH",
        "ISPA-R1 -> HQ1-CORE-R1",
        77,
@@ -12417,7 +12417,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       ],
       [
        13,
-       "11:14:00.298",
+       "T+131.621s",
        "BGP UPDATE",
        "ISPA-R1 -> HQ1-CORE-R1",
        426,
@@ -12425,7 +12425,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       ],
       [
        14,
-       "11:14:00.300",
+       "T+131.622s",
        "BGP UPDATE",
        "HQ1-CORE-R1 -> ISPA-R1",
        196,
@@ -12433,7 +12433,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       ],
       [
        15,
-       "11:14:00.302",
+       "T+131.624s",
        "BGP UPDATE",
        "ISPA-R1 -> HQ1-CORE-R1",
        110,
@@ -12441,7 +12441,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       ],
       [
        16,
-       "11:14:00.304",
+       "T+131.626s",
        "BGP UPDATE",
        "ISPB-R1 -> HQ1-CORE-R2",
        110,
@@ -12492,7 +12492,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
         "as": "65001",
         "hold": "180",
         "rid": "10.255.1.1",
-        "clock": "11:14:00.291",
+        "clock": "T+131.613s",
         "t": 131.6133,
         "caps": [
          "Multiprotocol",
@@ -12508,7 +12508,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
         "as": "65100",
         "hold": "180",
         "rid": "100.100.254.1",
-        "clock": "11:14:00.292",
+        "clock": "T+131.615s",
         "t": 131.6147,
         "caps": [
          "Multiprotocol",
@@ -12523,7 +12523,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "notifications": [
        {
         "t": 25.9594,
-        "clock": "11:12:14.637",
+        "clock": "T+25.959s",
         "from": "HQ1-CORE-R1 (100.100.255.2)",
         "to": "ISPA-R1 (100.100.255.1)",
         "reason": "Cease / Administrative shutdown",
@@ -12533,7 +12533,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "updates": [
        {
         "t": 131.6211,
-        "clock": "11:14:00.298",
+        "clock": "T+131.621s",
         "from": "ISPA-R1 (100.100.255.1)",
         "to": "HQ1-CORE-R1 (100.100.255.2)",
         "nlri": [
@@ -12549,7 +12549,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 131.6211,
-        "clock": "11:14:00.298",
+        "clock": "T+131.621s",
         "from": "ISPA-R1 (100.100.255.1)",
         "to": "HQ1-CORE-R1 (100.100.255.2)",
         "nlri": [
@@ -12565,7 +12565,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 131.6211,
-        "clock": "11:14:00.298",
+        "clock": "T+131.621s",
         "from": "ISPA-R1 (100.100.255.1)",
         "to": "HQ1-CORE-R1 (100.100.255.2)",
         "nlri": [
@@ -12582,7 +12582,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 131.6211,
-        "clock": "11:14:00.298",
+        "clock": "T+131.621s",
         "from": "ISPA-R1 (100.100.255.1)",
         "to": "HQ1-CORE-R1 (100.100.255.2)",
         "nlri": [
@@ -12598,7 +12598,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 131.6211,
-        "clock": "11:14:00.298",
+        "clock": "T+131.621s",
         "from": "ISPA-R1 (100.100.255.1)",
         "to": "HQ1-CORE-R1 (100.100.255.2)",
         "nlri": [
@@ -12614,7 +12614,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 131.6211,
-        "clock": "11:14:00.298",
+        "clock": "T+131.621s",
         "from": "ISPA-R1 (100.100.255.1)",
         "to": "HQ1-CORE-R1 (100.100.255.2)",
         "nlri": [
@@ -12630,7 +12630,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 131.6211,
-        "clock": "11:14:00.298",
+        "clock": "T+131.621s",
         "from": "ISPA-R1 (100.100.255.1)",
         "to": "HQ1-CORE-R1 (100.100.255.2)",
         "nlri": [],
@@ -12644,7 +12644,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 131.6224,
-        "clock": "11:14:00.300",
+        "clock": "T+131.622s",
         "from": "HQ1-CORE-R1 (100.100.255.2)",
         "to": "ISPA-R1 (100.100.255.1)",
         "nlri": [
@@ -12660,7 +12660,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 131.6224,
-        "clock": "11:14:00.300",
+        "clock": "T+131.622s",
         "from": "HQ1-CORE-R1 (100.100.255.2)",
         "to": "ISPA-R1 (100.100.255.1)",
         "nlri": [
@@ -12677,7 +12677,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 131.6224,
-        "clock": "11:14:00.300",
+        "clock": "T+131.622s",
         "from": "HQ1-CORE-R1 (100.100.255.2)",
         "to": "ISPA-R1 (100.100.255.1)",
         "nlri": [],
@@ -12691,7 +12691,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 131.6244,
-        "clock": "11:14:00.302",
+        "clock": "T+131.624s",
         "from": "ISPA-R1 (100.100.255.1)",
         "to": "HQ1-CORE-R1 (100.100.255.2)",
         "nlri": [
@@ -12710,12 +12710,12 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "up_at_start": false,
       "fin": [
        {
-        "clock": "11:12:14.639",
+        "clock": "T+25.962s",
         "from": "HQ1-CORE-R1 (100.100.255.2)",
         "t": 25.9617
        },
        {
-        "clock": "11:12:14.639",
+        "clock": "T+25.962s",
         "from": "ISPA-R1 (100.100.255.1)",
         "t": 25.9619
        }
@@ -12723,7 +12723,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "connects": [
        {
         "t": 36.0379,
-        "clock": "11:12:24.715",
+        "clock": "T+36.038s",
         "from": "ISPA-R1 (100.100.255.1)",
         "to": "HQ1-CORE-R1 (100.100.255.2)",
         "refused": true,
@@ -12731,7 +12731,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 50.3777,
-        "clock": "11:12:39.055",
+        "clock": "T+50.378s",
         "from": "ISPA-R1 (100.100.255.1)",
         "to": "HQ1-CORE-R1 (100.100.255.2)",
         "refused": true,
@@ -12739,7 +12739,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 62.6656,
-        "clock": "11:12:51.343",
+        "clock": "T+62.666s",
         "from": "ISPA-R1 (100.100.255.1)",
         "to": "HQ1-CORE-R1 (100.100.255.2)",
         "refused": true,
@@ -12747,7 +12747,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 72.9084,
-        "clock": "11:13:01.586",
+        "clock": "T+72.908s",
         "from": "ISPA-R1 (100.100.255.1)",
         "to": "HQ1-CORE-R1 (100.100.255.2)",
         "refused": true,
@@ -12755,7 +12755,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 84.1734,
-        "clock": "11:13:12.851",
+        "clock": "T+84.173s",
         "from": "ISPA-R1 (100.100.255.1)",
         "to": "HQ1-CORE-R1 (100.100.255.2)",
         "refused": true,
@@ -12763,7 +12763,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 92.3681,
-        "clock": "11:13:21.045",
+        "clock": "T+92.368s",
         "from": "ISPA-R1 (100.100.255.1)",
         "to": "HQ1-CORE-R1 (100.100.255.2)",
         "refused": true,
@@ -12771,7 +12771,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 104.6601,
-        "clock": "11:13:33.337",
+        "clock": "T+104.660s",
         "from": "ISPA-R1 (100.100.255.1)",
         "to": "HQ1-CORE-R1 (100.100.255.2)",
         "refused": true,
@@ -12779,7 +12779,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 118.9978,
-        "clock": "11:13:47.675",
+        "clock": "T+118.998s",
         "from": "ISPA-R1 (100.100.255.1)",
         "to": "HQ1-CORE-R1 (100.100.255.2)",
         "refused": true,
@@ -12787,7 +12787,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 128.2148,
-        "clock": "11:13:56.892",
+        "clock": "T+128.215s",
         "from": "ISPA-R1 (100.100.255.1)",
         "to": "HQ1-CORE-R1 (100.100.255.2)",
         "refused": true,
@@ -12795,7 +12795,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 131.6104,
-        "clock": "11:14:00.288",
+        "clock": "T+131.610s",
         "from": "HQ1-CORE-R1 (100.100.255.2)",
         "to": "ISPA-R1 (100.100.255.1)",
         "refused": false,
@@ -12803,7 +12803,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        }
       ],
       "reopened": {
-       "clock": "11:14:00.291",
+       "clock": "T+131.613s",
        "t": 131.6133,
        "down_s": 105.654,
        "no": 114
@@ -12840,7 +12840,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "updates": [
        {
         "t": 25.9661,
-        "clock": "11:12:14.643",
+        "clock": "T+25.966s",
         "from": "ISPB-R1 (100.200.255.1)",
         "to": "HQ1-CORE-R2 (100.200.255.2)",
         "nlri": [
@@ -12856,7 +12856,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 56.0641,
-        "clock": "11:12:44.741",
+        "clock": "T+56.064s",
         "from": "ISPB-R1 (100.200.255.1)",
         "to": "HQ1-CORE-R2 (100.200.255.2)",
         "nlri": [],
@@ -12872,7 +12872,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        },
        {
         "t": 131.6262,
-        "clock": "11:14:00.304",
+        "clock": "T+131.626s",
         "from": "ISPB-R1 (100.200.255.1)",
         "to": "HQ1-CORE-R2 (100.200.255.2)",
         "nlri": [
@@ -13821,7 +13821,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        "opened in capture",
        "KEEPALIVE 6, NOTIFICATION 1, OPEN 2, ROUTE-REFRESH 2, UPDATE 11",
        "-",
-       "closed by HQ1-CORE-R1 (100.100.255.2) at 11:12:14.637: Cease / Administrative shutdown; re-established at 11:14:00.291 (OPEN), down 105.7 s",
+       "closed by HQ1-CORE-R1 (100.100.255.2) at T+25.959s: Cease / Administrative shutdown; re-established at T+131.613s (OPEN), down 105.7 s",
        "9 refused, 1 accepted"
       ],
       [
@@ -13848,7 +13848,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
      ],
      "rows": [
       [
-       "11:14:00.298",
+       "T+131.621s",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "203.0.113.0/24",
        "-",
@@ -13858,7 +13858,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        121
       ],
       [
-       "11:14:00.298",
+       "T+131.621s",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "198.51.100.0/25",
        "-",
@@ -13868,7 +13868,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        121
       ],
       [
-       "11:14:00.298",
+       "T+131.621s",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "198.51.100.128/25, 198.51.100.0/24",
        "-",
@@ -13878,7 +13878,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        121
       ],
       [
-       "11:14:00.298",
+       "T+131.621s",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "100.200.0.0/16",
        "-",
@@ -13888,7 +13888,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        121
       ],
       [
-       "11:14:00.298",
+       "T+131.621s",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "100.100.0.0/16",
        "-",
@@ -13898,7 +13898,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        121
       ],
       [
-       "11:14:00.298",
+       "T+131.621s",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "0.0.0.0/0",
        "-",
@@ -13908,7 +13908,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        121
       ],
       [
-       "11:14:00.298",
+       "T+131.621s",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "-",
        "-",
@@ -13918,7 +13918,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        121
       ],
       [
-       "11:14:00.300",
+       "T+131.622s",
        "HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1)",
        "198.51.100.128/25",
        "-",
@@ -13928,7 +13928,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        123
       ],
       [
-       "11:14:00.300",
+       "T+131.622s",
        "HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1)",
        "198.51.100.0/25, 198.51.100.0/24",
        "-",
@@ -13938,7 +13938,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        123
       ],
       [
-       "11:14:00.300",
+       "T+131.622s",
        "HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1)",
        "-",
        "-",
@@ -13948,7 +13948,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        123
       ],
       [
-       "11:14:00.302",
+       "T+131.624s",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "198.51.100.0/25, 198.51.100.0/24",
        "-",
@@ -13958,7 +13958,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        125
       ],
       [
-       "11:12:14.643",
+       "T+25.966s",
        "ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2)",
        "198.51.100.0/25",
        "-",
@@ -13968,7 +13968,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        14
       ],
       [
-       "11:12:44.741",
+       "T+56.064s",
        "ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2)",
        "-",
        "198.51.100.0/25",
@@ -13978,7 +13978,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        21
       ],
       [
-       "11:14:00.304",
+       "T+131.626s",
        "ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2)",
        "198.51.100.0/25",
        "-",
@@ -13999,7 +13999,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
      ],
      "rows": [
       [
-       "11:12:14.637",
+       "T+25.959s",
        "HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1)",
        "Cease / Administrative shutdown",
        23
@@ -14018,7 +14018,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
      ],
      "rows": [
       [
-       "11:11:56.033",
+       "T+7.356s",
        "7.36",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "KEEPALIVE",
@@ -14026,7 +14026,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        9
       ],
       [
-       "11:11:56.594",
+       "T+7.916s",
        "7.92",
        "ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2)",
        "KEEPALIVE",
@@ -14034,7 +14034,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        4
       ],
       [
-       "11:11:59.008",
+       "T+10.330s",
        "10.33",
        "HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1)",
        "KEEPALIVE",
@@ -14042,7 +14042,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        12
       ],
       [
-       "11:12:07.271",
+       "T+18.594s",
        "18.59",
        "HQ1-CORE-R2 (100.200.255.2) -> ISPB-R1 (100.200.255.1)",
        "KEEPALIVE",
@@ -14050,7 +14050,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        10
       ],
       [
-       "11:12:14.637",
+       "T+25.959s",
        "25.96",
        "HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1)",
        "NOTIFICATION: Cease / Administrative shutdown",
@@ -14058,7 +14058,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        23
       ],
       [
-       "11:12:14.643",
+       "T+25.966s",
        "25.97",
        "ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2)",
        "UPDATE: +1 / -0 prefix(es)",
@@ -14066,7 +14066,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        14
       ],
       [
-       "11:12:44.741",
+       "T+56.064s",
        "56.06",
        "ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2)",
        "UPDATE: +0 / -1 prefix(es)",
@@ -14074,7 +14074,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        21
       ],
       [
-       "11:13:02.578",
+       "T+73.900s",
        "73.90",
        "HQ1-CORE-R2 (100.200.255.2) -> ISPB-R1 (100.200.255.1)",
        "KEEPALIVE",
@@ -14082,7 +14082,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        30
       ],
       [
-       "11:13:36.956",
+       "T+108.279s",
        "108.28",
        "ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2)",
        "KEEPALIVE",
@@ -14090,7 +14090,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        53
       ],
       [
-       "11:13:54.814",
+       "T+126.137s",
        "126.14",
        "HQ1-CORE-R2 (100.200.255.2) -> ISPB-R1 (100.200.255.1)",
        "KEEPALIVE",
@@ -14098,7 +14098,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        65
       ],
       [
-       "11:14:00.291",
+       "T+131.613s",
        "131.61",
        "HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1)",
        "OPEN",
@@ -14106,7 +14106,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        114
       ],
       [
-       "11:14:00.292",
+       "T+131.615s",
        "131.61",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "OPEN",
@@ -14114,7 +14114,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        116
       ],
       [
-       "11:14:00.292",
+       "T+131.615s",
        "131.62",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "KEEPALIVE",
@@ -14122,7 +14122,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        117
       ],
       [
-       "11:14:00.294",
+       "T+131.616s",
        "131.62",
        "HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1)",
        "KEEPALIVE",
@@ -14130,7 +14130,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        119
       ],
       [
-       "11:14:00.295",
+       "T+131.617s",
        "131.62",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "ROUTE-REFRESH BoRR (begin)",
@@ -14138,7 +14138,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        120
       ],
       [
-       "11:14:00.298",
+       "T+131.621s",
        "131.62",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "UPDATE: +1 / -0 prefix(es)",
@@ -14146,7 +14146,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        121
       ],
       [
-       "11:14:00.298",
+       "T+131.621s",
        "131.62",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "UPDATE (End-of-RIB)",
@@ -14154,7 +14154,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        121
       ],
       [
-       "11:14:00.298",
+       "T+131.621s",
        "131.62",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "ROUTE-REFRESH EoRR (end)",
@@ -14162,7 +14162,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        121
       ],
       [
-       "11:14:00.298",
+       "T+131.621s",
        "131.62",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "UPDATE: +1 / -0 prefix(es)",
@@ -14170,7 +14170,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        121
       ],
       [
-       "11:14:00.298",
+       "T+131.621s",
        "131.62",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "UPDATE: +1 / -0 prefix(es)",
@@ -14178,7 +14178,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        121
       ],
       [
-       "11:14:00.298",
+       "T+131.621s",
        "131.62",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "UPDATE: +1 / -0 prefix(es)",
@@ -14186,7 +14186,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        121
       ],
       [
-       "11:14:00.298",
+       "T+131.621s",
        "131.62",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "UPDATE: +2 / -0 prefix(es)",
@@ -14194,7 +14194,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        121
       ],
       [
-       "11:14:00.298",
+       "T+131.621s",
        "131.62",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "UPDATE: +1 / -0 prefix(es)",
@@ -14202,7 +14202,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        121
       ],
       [
-       "11:14:00.300",
+       "T+131.622s",
        "131.62",
        "HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1)",
        "KEEPALIVE",
@@ -14210,7 +14210,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        122
       ],
       [
-       "11:14:00.300",
+       "T+131.622s",
        "131.62",
        "HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1)",
        "UPDATE: +1 / -0 prefix(es)",
@@ -14218,7 +14218,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        123
       ],
       [
-       "11:14:00.300",
+       "T+131.622s",
        "131.62",
        "HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1)",
        "UPDATE (End-of-RIB)",
@@ -14226,7 +14226,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        123
       ],
       [
-       "11:14:00.300",
+       "T+131.622s",
        "131.62",
        "HQ1-CORE-R1 (100.100.255.2) -> ISPA-R1 (100.100.255.1)",
        "UPDATE: +2 / -0 prefix(es)",
@@ -14234,7 +14234,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        123
       ],
       [
-       "11:14:00.301",
+       "T+131.624s",
        "131.62",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "KEEPALIVE",
@@ -14242,7 +14242,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        124
       ],
       [
-       "11:14:00.302",
+       "T+131.624s",
        "131.62",
        "ISPA-R1 (100.100.255.1) -> HQ1-CORE-R1 (100.100.255.2)",
        "UPDATE: +2 / -0 prefix(es)",
@@ -14250,7 +14250,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        125
       ],
       [
-       "11:14:00.304",
+       "T+131.626s",
        "131.63",
        "ISPB-R1 (100.200.255.1) -> HQ1-CORE-R2 (100.200.255.2)",
        "UPDATE: +1 / -0 prefix(es)",
@@ -14272,15 +14272,15 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "transitions": [
        {
         "t": 10.5921,
-        "clock": "11:11:59.269",
+        "clock": "T+10.592s",
         "to": "failing",
         "how": "ICMP 3/13 communication administratively prohibited (ACL)",
-        "last_ok_clock": "11:11:54.270",
+        "last_ok_clock": "T+5.592s",
         "no": 14
        },
        {
         "t": 95.5921,
-        "clock": "11:13:24.269",
+        "clock": "T+95.592s",
         "to": "ok",
         "how": "reply",
         "last_ok_clock": "",
@@ -14293,7 +14293,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
       "reaction": {
        "delay_s": 15.3674,
        "what": "BGP NOTIFICATION 100.100.255.2 -> 100.100.255.1",
-       "clock": "11:12:14.637"
+       "clock": "T+25.959s"
       }
      }
     ]
@@ -14318,7 +14318,7 @@ Largest frame 426 B. SYN MSS 1460-1460.
        15,
        17,
        "2.5 ms",
-       "11:11:59.269 failing (ICMP 3/13 communication administratively prohibited (ACL)); 11:13:24.269 ok"
+       "T+10.592s failing (ICMP 3/13 communication administratively prohibited (ACL)); T+95.592s ok"
       ]
      ]
     }
@@ -15155,11 +15155,11 @@ Largest frame 426 B. SYN MSS 1460-1460.
   "status": "info",
   "headline": "Packet breakdown: 16 packets, 8 kinds of message (BGP, ICMP)",
   "points": [
-   "ISPA-R1 (100.100.255.1) <-> HQ1-CORE-R1 (100.100.255.2): 6 KEEPALIVE, 1 NOTIFICATION, 2 OPEN, 2 ROUTE-REFRESH, 11 UPDATE; closed by HQ1-CORE-R1 (100.100.255.2) at 11:12:14.637 (Cease / Administrative shutdown); re-established at 11:14:00.291 after 105.7 s down",
+   "ISPA-R1 (100.100.255.1) <-> HQ1-CORE-R1 (100.100.255.2): 6 KEEPALIVE, 1 NOTIFICATION, 2 OPEN, 2 ROUTE-REFRESH, 11 UPDATE; closed by HQ1-CORE-R1 (100.100.255.2) at T+25.959s (Cease / Administrative shutdown); re-established at T+131.613s after 105.7 s down",
    "ISPB-R1 (100.200.255.1) <-> HQ1-CORE-R2 (100.200.255.2): 5 KEEPALIVE, 3 UPDATE; up the whole capture",
-   "Probe 100.100.255.2 -> 100.200.1.1 every 5.0 s: 15 answered, 17 failed; first failure 11:11:59.269 (ICMP 3/13 communication administratively prohibited (ACL)); 15.4 s later: BGP NOTIFICATION 100.100.255.2 -> 100.100.255.1",
-   "7 UPDATEs ISPA-R1 -> HQ1-CORE-R1 at 11:14:00.298: 7 prefix(es) announced, End-of-RIB",
-   "3 UPDATEs HQ1-CORE-R1 -> ISPA-R1 at 11:14:00.300: 3 prefix(es) announced, End-of-RIB",
+   "Probe 100.100.255.2 -> 100.200.1.1 every 5.0 s: 15 answered, 17 failed; first failure T+10.592s (ICMP 3/13 communication administratively prohibited (ACL)); 15.4 s later: BGP NOTIFICATION 100.100.255.2 -> 100.100.255.1",
+   "7 UPDATEs ISPA-R1 -> HQ1-CORE-R1 at T+131.621s: 7 prefix(es) announced, End-of-RIB",
+   "3 UPDATEs HQ1-CORE-R1 -> ISPA-R1 at T+131.622s: 3 prefix(es) announced, End-of-RIB",
    "UPDATE ISPA-R1 -> HQ1-CORE-R1: announce 198.51.100.0/25, 198.51.100.0/24",
    "UPDATE ISPB-R1 -> HQ1-CORE-R2: announce 198.51.100.0/25",
    "UPDATE ISPB-R1 -> HQ1-CORE-R2: withdraw 198.51.100.0/25"

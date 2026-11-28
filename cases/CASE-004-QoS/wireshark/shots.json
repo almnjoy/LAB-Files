@@ -1,0 +1,29 @@
+{
+  "profile": "ALMNJOY-QoS",
+  "out": "../img",
+  "gifs": [
+    {
+      "name": "before-no-qos",
+      "pcap": "../pcaps/before/P1-store-LAN_RTL1-R1-Et0-1.pcap",
+      "seconds": 3.4,
+      "steps": [
+        {"filter": "", "caption": "Before (no QoS). P1, store LAN trunk: checkouts (19090) and the batch (9000) share one 64 kbps uplink"},
+        {"filter": "tcp.dstport == 19090 && tcp.flags.syn == 1 && tcp.flags.ack == 0", "row": 2, "caption": "Checkout SYNs: stream 5 tries 5 times, 1 s apart. The ISP's full queue dropped the first four", "still": "before-syn-retries"},
+        {"filter": "tcp.analysis.flags && !tcp.analysis.window_update", "caption": "300 packets flagged: retransmissions and dup ACKs on payments and batch alike", "still": "before-tcp-trouble"},
+        {"filter": "tcp.port == 19090", "row": 1, "layer": 3, "field": 4, "caption": "A payment on P1: DSCP 0. Nothing marks it, so nothing can put it first", "still": "p1-dscp-0"}
+      ]
+    },
+    {
+      "name": "after-qos",
+      "pcap": "../pcaps/after/P2-hub-link_DC1-FW1-Gi0-3.pcap",
+      "seconds": 3.4,
+      "steps": [
+        {"filter": "", "caption": "After (QoS on RTL1-R1). P2, hub link: ESP from the store plus the same packets decrypted"},
+        {"filter": "esp && ip.dsfield.dscp == 18", "row": 1, "layer": 2, "field": 4, "caption": "The ESP outer header carries AF21 (DSCP 18, ToS 0x48): 84 marked ESP packets", "still": "after-esp-af21"},
+        {"filter": "tcp.port == 19090 && ip.dsfield.dscp == 18", "row": 1, "layer": 2, "field": 4, "caption": "The same checkouts decrypted at the hub: AF21 inside too. 84 inside = 84 outside", "still": "after-inner-af21"},
+        {"filter": "ip.dsfield.dscp == 10", "caption": "AF11: the batch, marked as bulk. It still flows, it just goes last when the line is busy"},
+        {"filter": "tcp.dstport == 19090 && tcp.flags.syn == 1 && tcp.flags.ack == 0", "caption": "One SYN per checkout: 14 checkouts, 14 SYNs, no retries", "still": "after-one-syn-each"}
+      ]
+    }
+  ]
+}
