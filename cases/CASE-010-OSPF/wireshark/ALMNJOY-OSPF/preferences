@@ -1,0 +1,19 @@
+# ALMNJOY-OSPF profile (CASE-010 OSPF multi-area, Westside Depots). Wireshark 4.x.
+# Columns: time since capture start (no time of day), who sent it, OSPF message type, router ID, area, the DR it names, and the LSA fields.
+gui.column.format: 
+	"No.", "%m",
+	"Time", "%Rt",
+	"Delta", "%Tt",
+	"Source", "%s",
+	"Destination", "%d",
+	"Proto", "%p",
+	"OSPF msg", "%Cus:ospf.msg:0:R",
+	"Router ID", "%Cus:ospf.srcrouter:0:R",
+	"Area", "%Cus:ospf.area_id:0:R",
+	"DR named", "%Cus:ospf.hello.designated_router:0:R",
+	"LSA type", "%Cus:ospf.lsa:0:R",
+	"LSA ID", "%Cus:ospf.lsa.id:0:R",
+	"LSA age", "%Cus:ospf.lsa.age:0:R",
+	"LSA seq", "%Cus:ospf.lsa.seqnum:0:R",
+	"Len", "%L",
+	"Info", "%i"

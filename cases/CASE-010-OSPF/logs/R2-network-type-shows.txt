@@ -1,0 +1,269 @@
+! R2 during P4/P5 (R1-R2 network type mismatch): shows taken in the broken state (R2 Et0/0 broadcast, R1 point-to-point)
+! and after the fix (both point-to-point). The route-table legend is cut. Route ages are durations, not a clock.
+
+R2#conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+R2(config)# interface Ethernet0/0
+R2(config-if)#  ip ospf network point-to-point
+R2(config-if)#end
+R2#show ip ospf database router 2.2.2.2
+
+            OSPF Router with ID (2.2.2.2) (Process ID 1)
+
+                Router Link States (Area 0)
+
+  LS age: 36
+  Options: (No TOS-capability, DC)
+  LS Type: Router Links
+  Link State ID: 2.2.2.2
+  Advertising Router: 2.2.2.2
+  LS Seq Number: 8000000E
+  Checksum: 0x4324
+  Length: 84
+  Number of Links: 5
+
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 2.2.2.2
+     (Link Data) Network Mask: 255.255.255.255
+      Number of MTID metrics: 0
+       TOS 0 Metrics: 1
+
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 10.99.99.0
+     (Link Data) Network Mask: 255.255.255.0
+      Number of MTID metrics: 0
+       TOS 0 Metrics: 1
+
+    Link connected to: a Transit Network
+     (Link ID) Designated Router address: 10.0.23.2
+     (Link Data) Router Interface address: 10.0.23.2
+      Number of MTID metrics: 0
+       TOS 0 Metrics: 10
+
+    Link connected to: another Router (point-to-point)
+     (Link ID) Neighboring Router ID: 1.1.1.1
+     (Link Data) Router Interface address: 10.0.12.2
+      Number of MTID metrics: 0
+       TOS 0 Metrics: 10
+
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 10.0.12.0
+     (Link Data) Network Mask: 255.255.255.0
+      Number of MTID metrics: 0
+       TOS 0 Metrics: 10
+
+R2#conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+R2(config)# interface Ethernet0/0
+R2(config-if)#  no ip ospf network point-to-point
+R2(config-if)#end
+R2#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+3.3.3.3           1   FULL/BDR        00:00:35    10.0.23.3       Ethernet0/1
+1.1.1.1           1   2WAY/DROTHER    00:00:35    10.0.12.1       Ethernet0/0
+R2#show ip ospf interface Ethernet0/0 | include Network Type|State
+  Process ID 1, Router ID 2.2.2.2, Network Type BROADCAST, Cost: 10
+  Transmit Delay is 1 sec, State WAITING, Priority 1
+R2#show ip ospf database router 1.1.1.1
+
+            OSPF Router with ID (2.2.2.2) (Process ID 1)
+
+                Router Link States (Area 0)
+
+  Adv Router is not-reachable in topology Base with MTID 0
+  LS age: 299
+  Options: (No TOS-capability, DC)
+  LS Type: Router Links
+  Link State ID: 1.1.1.1
+  Advertising Router: 1.1.1.1
+  LS Seq Number: 8000000C
+  Checksum: 0xF4BD
+  Length: 60
+  Area Border Router
+  Number of Links: 3
+
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 1.1.1.1
+     (Link Data) Network Mask: 255.255.255.255
+      Number of MTID metrics: 0
+       TOS 0 Metrics: 1
+
+    Link connected to: another Router (point-to-point)
+     (Link ID) Neighboring Router ID: 2.2.2.2
+     (Link Data) Router Interface address: 10.0.12.1
+      Number of MTID metrics: 0
+       TOS 0 Metrics: 10
+
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 10.0.12.0
+     (Link Data) Network Mask: 255.255.255.0
+      Number of MTID metrics: 0
+       TOS 0 Metrics: 10
+
+R2#show ip route ospf
+Gateway of last resort is not set
+
+      3.0.0.0/32 is subnetted, 1 subnets
+O        3.3.3.3 [110/11] via 10.0.23.3, 03:11:16, Ethernet0/1
+      4.0.0.0/32 is subnetted, 1 subnets
+O IA     4.4.4.4 [110/21] via 10.0.23.3, 03:06:33, Ethernet0/1
+      10.0.0.0/8 is variably subnetted, 8 subnets, 2 masks
+O IA     10.0.34.0/24 [110/20] via 10.0.23.3, 03:11:16, Ethernet0/1
+O IA     10.0.41.0/24 [110/30] via 10.0.23.3, 00:00:37, Ethernet0/1
+      172.16.0.0/22 is subnetted, 1 subnets
+O IA     172.16.0.0 [110/21] via 10.0.23.3, 03:03:03, Ethernet0/1
+R2#show ip route 10.99.99.0
+Routing entry for 10.99.99.0/24
+  Known via "connected", distance 0, metric 0 (connected, via interface)
+  Routing Descriptor Blocks:
+  * directly connected, via Loopback1
+      Route metric is 0, traffic share count is 1
+R2#show ip ospf database network 10.0.12.2
+
+            OSPF Router with ID (2.2.2.2) (Process ID 1)
+
+                Net Link States (Area 0)
+
+  LS age: 12
+  Options: (No TOS-capability, DC)
+  LS Type: Network Links
+  Link State ID: 10.0.12.2 (address of Designated Router)
+  Advertising Router: 2.2.2.2
+  LS Seq Number: 80000001
+  Checksum: 0xBE4F
+  Length: 32
+  Network Mask: /24
+        Attached Router: 2.2.2.2
+        Attached Router: 1.1.1.1
+
+R2#show ip ospf database router 2.2.2.2
+
+            OSPF Router with ID (2.2.2.2) (Process ID 1)
+
+                Router Link States (Area 0)
+
+  LS age: 17
+  Options: (No TOS-capability, DC)
+  LS Type: Router Links
+  Link State ID: 2.2.2.2
+  Advertising Router: 2.2.2.2
+  LS Seq Number: 80000010
+  Checksum: 0xA0DF
+  Length: 72
+  Number of Links: 4
+
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 2.2.2.2
+     (Link Data) Network Mask: 255.255.255.255
+      Number of MTID metrics: 0
+       TOS 0 Metrics: 1
+
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 10.99.99.0
+     (Link Data) Network Mask: 255.255.255.0
+      Number of MTID metrics: 0
+       TOS 0 Metrics: 1
+
+    Link connected to: a Transit Network
+     (Link ID) Designated Router address: 10.0.23.2
+     (Link Data) Router Interface address: 10.0.23.2
+      Number of MTID metrics: 0
+       TOS 0 Metrics: 10
+
+    Link connected to: a Transit Network
+     (Link ID) Designated Router address: 10.0.12.2
+     (Link Data) Router Interface address: 10.0.12.2
+      Number of MTID metrics: 0
+       TOS 0 Metrics: 10
+
+R2# show ip route ospf
+Gateway of last resort is not set
+
+      3.0.0.0/32 is subnetted, 1 subnets
+O        3.3.3.3 [110/11] via 10.0.23.3, 03:11:42, Ethernet0/1
+      4.0.0.0/32 is subnetted, 1 subnets
+O IA     4.4.4.4 [110/21] via 10.0.23.3, 03:06:59, Ethernet0/1
+      10.0.0.0/8 is variably subnetted, 8 subnets, 2 masks
+O IA     10.0.34.0/24 [110/20] via 10.0.23.3, 03:11:42, Ethernet0/1
+O IA     10.0.41.0/24 [110/30] via 10.0.23.3, 00:01:03, Ethernet0/1
+      172.16.0.0/22 is subnetted, 1 subnets
+O IA     172.16.0.0 [110/21] via 10.0.23.3, 03:03:29, Ethernet0/1
+R2#conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+R2(config)# interface Ethernet0/0
+R2(config-if)#  ip ospf network point-to-point
+R2(config-if)#end
+R2#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+3.3.3.3           1   FULL/BDR        00:00:39    10.0.23.3       Ethernet0/1
+1.1.1.1           0   FULL/  -        00:00:32    10.0.12.1       Ethernet0/0
+R2#show ip ospf interface Ethernet0/0 | include Network Type|State
+  Process ID 1, Router ID 2.2.2.2, Network Type POINT_TO_POINT, Cost: 10
+  Transmit Delay is 1 sec, State POINT_TO_POINT
+R2#show ip ospf database network 10.0.12.2
+
+            OSPF Router with ID (2.2.2.2) (Process ID 1)
+R2#show ip ospf database router 2.2.2.2
+
+            OSPF Router with ID (2.2.2.2) (Process ID 1)
+
+                Router Link States (Area 0)
+
+  LS age: 135
+  Options: (No TOS-capability, DC)
+  LS Type: Router Links
+  Link State ID: 2.2.2.2
+  Advertising Router: 2.2.2.2
+  LS Seq Number: 80000011
+  Checksum: 0x3D27
+  Length: 84
+  Number of Links: 5
+
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 2.2.2.2
+     (Link Data) Network Mask: 255.255.255.255
+      Number of MTID metrics: 0
+       TOS 0 Metrics: 1
+
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 10.99.99.0
+     (Link Data) Network Mask: 255.255.255.0
+      Number of MTID metrics: 0
+       TOS 0 Metrics: 1
+
+    Link connected to: a Transit Network
+     (Link ID) Designated Router address: 10.0.23.2
+     (Link Data) Router Interface address: 10.0.23.2
+      Number of MTID metrics: 0
+       TOS 0 Metrics: 10
+
+    Link connected to: another Router (point-to-point)
+     (Link ID) Neighboring Router ID: 1.1.1.1
+     (Link Data) Router Interface address: 10.0.12.2
+      Number of MTID metrics: 0
+       TOS 0 Metrics: 10
+
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 10.0.12.0
+     (Link Data) Network Mask: 255.255.255.0
+      Number of MTID metrics: 0
+       TOS 0 Metrics: 10
+
+R2# show ip route ospf
+Gateway of last resort is not set
+
+      1.0.0.0/32 is subnetted, 1 subnets
+O        1.1.1.1 [110/11] via 10.0.12.1, 00:02:19, Ethernet0/0
+      3.0.0.0/32 is subnetted, 1 subnets
+O        3.3.3.3 [110/11] via 10.0.23.3, 03:14:57, Ethernet0/1
+      4.0.0.0/32 is subnetted, 1 subnets
+O IA     4.4.4.4 [110/21] via 10.0.23.3, 03:10:14, Ethernet0/1
+                 [110/21] via 10.0.12.1, 00:02:19, Ethernet0/0
+      10.0.0.0/8 is variably subnetted, 8 subnets, 2 masks
+O IA     10.0.34.0/24 [110/20] via 10.0.23.3, 03:14:57, Ethernet0/1
+O IA     10.0.41.0/24 [110/20] via 10.0.12.1, 00:02:19, Ethernet0/0
+      172.16.0.0/22 is subnetted, 1 subnets
+O IA     172.16.0.0 [110/21] via 10.0.23.3, 03:06:44, Ethernet0/1
+                    [110/21] via 10.0.12.1, 00:02:19, Ethernet0/0
